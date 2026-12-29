@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS matches(id INTEGER PRIMARY KEY AUTOINCREMENT,game TEXT NOT NULL,a TEXT NOT NULL,b TEXT NOT NULL,winner TEXT NOT NULL,at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS matches_at ON matches(at);
 CREATE TABLE IF NOT EXISTS puzzles(day TEXT NOT NULL,game TEXT NOT NULL,uid TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,score INTEGER NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(day,game,uid));`);
+// Columns added after launch. Old rows get the default.
+for(const[c,t]of[['dev','INTEGER NOT NULL DEFAULT 0'],['alt',"TEXT NOT NULL DEFAULT ''"]])if(!db.prepare('PRAGMA table_info(users)').all().some(r=>r.name===c))db.exec(`ALTER TABLE users ADD COLUMN ${c} ${t}`);
 const cache=new Map,q=s=>{let p=cache.get(s);if(!p)cache.set(s,p=db.prepare(s));return p};
 const D={get:(s,...a)=>q(s).get(...a),all:(s,...a)=>q(s).all(...a),run:(s,...a)=>q(s).run(...a),
  tx(f){db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}},

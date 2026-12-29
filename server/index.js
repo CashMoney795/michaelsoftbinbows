@@ -17,9 +17,9 @@ ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new
 // The developer's sparring partner: a real row, permanently banned so nobody can ever sign in as it.
 if(!D.get("SELECT 1 x FROM users WHERE id='testbot'")){const s=C.fresh();s.on={...s.on,color:'color-chrome',face:'face-visor',hat:'hat-headset'};s.own.push('color-chrome','face-visor','hat-headset');D.run("INSERT OR IGNORE INTO users(id,email,name,name_key,pw,created,banned,state) VALUES('testbot','testbot@invalid','Test_Bot','test_bot','s1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',?,?,?)",Date.now(),4e12,JSON.stringify(s))}
 const user=id=>{const u=D.get('SELECT * FROM users WHERE id=?',id);if(u){u.state=C.upgrade(JSON.parse(u.state));u.blocks=JSON.parse(u.blocks)}return u};
-const put=u=>{for(const i of C.earned(u.state))u.state.own.push(i.id);D.run('UPDATE users SET state=?,blocks=?,pts=? WHERE id=?',JSON.stringify(u.state),JSON.stringify(u.blocks),C.standing(u.state),u.id)};
-const pub=u=>({uid:u.id,name:u.name,look:C.lookOf(u.state.on),title:u.state.on.title,fx:u.state.on.name,bubble:u.state.on.bubble,move:C.item(u.state.on.move).key,ped:C.item(u.state.on.ped).key,pts:C.standing(u.state),wins:C.totalWins(u.state),faction:u.state.faction,role:u.role});
-const mine=u=>({uid:u.id,name:u.name,email:u.email,verified:!!u.verified,needsVerify:mail.on()&&!u.verified,role:u.role,muted:u.muted>Date.now()?u.muted:0,blocks:u.blocks.map(b=>({uid:b,name:D.get('SELECT name FROM users WHERE id=?',b)?.name||'Someone'})),state:u.state});
+const put=u=>{for(const i of C.earned(u.state))u.state.own.push(i.id);D.run('UPDATE users SET state=?,blocks=?,pts=? WHERE id=?',JSON.stringify(u.state),JSON.stringify(u.blocks),u.dev?0:C.standing(u.state),u.id)};
+const pub=u=>({uid:u.id,name:u.name,look:C.lookOf(u.state.on),title:u.state.on.title,fx:u.state.on.name,bubble:u.state.on.bubble,move:C.item(u.state.on.move).key,ped:C.item(u.state.on.ped).key,pts:C.standing(u.state),wins:C.totalWins(u.state),faction:u.state.faction,role:u.role==='admin'&&!u.dev?'player':u.role,...(u.dev?{dev:true}:{})});
+const mine=u=>({uid:u.id,name:u.name,email:u.email,verified:!!u.verified,needsVerify:mail.on()&&!u.verified,role:u.role,dev:!!u.dev,muted:u.muted>Date.now()?u.muted:0,blocks:u.blocks.map(b=>({uid:b,name:D.get('SELECT name FROM users WHERE id=?',b)?.name||'Someone'})),state:u.state});
 const canTalk=u=>u.muted>Date.now()?`You are muted until ${new Date(u.muted).toISOString().slice(0,16).replace('T',' ')} UTC.`:mail.on()&&!u.verified?'Confirm your email to chat. The link is in your inbox.':'';
 const war=()=>{const w={vowel:0,hard:0,silent:0,typo:0};for(const r of D.all("SELECT k,v FROM settings WHERE k LIKE 'war_%'"))w[r.k.slice(4)]=+r.v;return w};
 const addWar=(f,n)=>{if(C.FACTIONS.includes(f)&&n)D.setSetting('war_'+f,(+D.setting('war_'+f,0))+n)};
@@ -48,20 +48,20 @@ function progress(u,{game,won,dew=0,live,puzzle}){const s=u.state,d=today(),done
 const board=(game,uid)=>{const d=today(),rows=D.all('SELECT p.uid,p.score,u.name FROM puzzles p JOIN users u ON u.id=p.uid WHERE p.day=? AND p.game=? AND u.banned<? ORDER BY p.score DESC,p.at LIMIT 200',d,game,Date.now()),i=rows.findIndex(r=>r.uid===uid);return{top:rows.slice(0,10),rank:i<0?0:i+1,of:rows.length,mine:i<0?null:rows[i].score}};
 const OPS={
  // One try each a day. The server marks the answers itself.
- puzzle(u,a){const d=today();if(!['park','deep'].includes(a.game))err('No such puzzle');if(D.get('SELECT 1 x FROM puzzles WHERE day=? AND game=? AND uid=?',d,a.game,u.id))err('You already did this one today');const v=Array.isArray(a.answers)?a.answers:[];let score;
+ puzzle(u,a){const d=today();if(!['park','deep'].includes(a.game))err('No such puzzle');if(!u.dev&&D.get('SELECT 1 x FROM puzzles WHERE day=? AND game=? AND uid=?',d,a.game,u.id))err('You already did this one today');const v=Array.isArray(a.answers)?a.answers:[];let score;
   if(a.game==='park')score=-Math.round(C.daily(d,'park',PARK.Q.length,3).reduce((n,i,k)=>{const g=+v[k];return n+(g>0&&isFinite(g)?Math.min(50,PARK.off(g,PARK.Q[i][2])):50)},0)/3*100);
   else score=C.daily(d,'deep',DEEP.BANK.length,7).reduce((n,i,k)=>{const b=DEEP.BANK[i],j=typeof v[k]==='string'?DEEP.look(b,v[k].slice(0,80)):-1;return n+(j<0?0:DEEP.depth(b,j))},0);
-  D.run('INSERT INTO puzzles VALUES(?,?,?,?,?)',d,a.game,u.id,score,Date.now());u.state.dew+=40;return{got:40,score,done:progress(u,{game:a.game,puzzle:true}),board:board(a.game,u.id)}},
+  if(!u.dev)D.run('INSERT INTO puzzles VALUES(?,?,?,?,?)',d,a.game,u.id,score,Date.now());u.state.dew+=40;return{got:40,score,done:progress(u,{game:a.game,puzzle:true}),board:board(a.game,u.id)}},
  boards(u){return{park:board('park',u.id),deep:board('deep',u.id)}},
  buy(u,a){const i=C.item(a.id),s=u.state;if(!i||i.earn||!(i.price>0))err('That is not for sale');if(s.own.includes(i.id))err('You already own that');if(s.dew<i.price)err('Not enough Dew');s.dew-=i.price;s.own.push(i.id);s.on[i.type]=i.id},
  equip(u,a){const i=C.item(a.id);if(!i||!u.state.own.includes(i.id))err('You do not own that');u.state.on[i.type]=i.id},
  treat(u){if(u.state.dew<C.TREAT)err('Not enough Dew');u.state.dew-=C.TREAT;u.state.given+=30;return()=>live.all({t:'party',by:pub(u)})},
  shout(u,a){const no=canTalk(u);if(no)err(no);if(D.setting('chat')==='closed')err('Chat is closed right now');if(u.state.dew<C.SHOUT)err('Not enough Dew');const r=F.check(a.text);if(!r.ok)err(r.why||'Write something first');const text=[...r.text].slice(0,60).join('');u.state.dew-=C.SHOUT;u.state.given+=10;const m=live.store(u,text);return()=>{live.all({t:'big',by:pub(u),x:text},u.id);live.chat(m)}},
  play(u,a){if(!GAMES[a.game])err('No such game');for(const[k,v]of tickets)if(v.uid===u.id)tickets.delete(k);const k=A.id();tickets.set(k,{uid:u.id,game:a.game,mode:String(a.mode||''),ch:String(a.ch||''),at:Date.now()});return{ticket:k}},
- result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const[max,min]=GAMES[k.game],sec=TEST||u.role==='admin'?1e9:(Date.now()-k.at)/1000,s=u.state,won=!!a.won&&sec>=min;
+ result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const[max,min]=GAMES[k.game],sec=TEST||u.dev?1e9:(Date.now()-k.at)/1000,s=u.state,won=!!a.won&&sec>=min;
   s.plays[k.game]=(s.plays[k.game]||0)+1;let n=Math.round(Math.max(0,Math.min(+a.dew||0,won?max:40)));if(sec<8)n=0;if(won){s.wins[k.game]=(s.wins[k.game]||0)+1;
    if(k.game==='spell'&&k.mode==='pve'){if(C.FACTIONS.includes(k.ch))s.flags['f_'+k.ch]=true;else if(k.ch==='auto'&&C.FACTIONS.every(f=>s.flags['f_'+f]))s.flags.boss=true}
-   if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;if(!(a.dev&&u.role==='admin'))addWar(k.ch,1)}
+   if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;if(!u.dev)addWar(k.ch,1)}
    const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||k.ch==='hard')&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
   const got=pay(u,n);return{got,done:sec>=8?progress(u,{game:k.game,won,dew:got}):[]}},
  faction(u,a){if(!C.FACTIONS.includes(a.id))err('No such faction');u.state.faction=a.id},
