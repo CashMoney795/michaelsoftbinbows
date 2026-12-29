@@ -1,46 +1,41 @@
-// Buddies: every part is a 3D render on the same canvas, so the layers line up. Faces stay drawn, so they can blink and change mood.
+// Buddies: glass figures with no faces. Head and body are separate 3D renders on one canvas, so they move apart, and the fancy pieces are little animated pictures.
 {
-const V=1,art=n=>`art/${n}.webp?${V}`;
-const eyes=(a='')=>`<g class="eye"><ellipse cx="40.5" cy="28" rx="6.6" ry="8.4" fill="#fff"/><ellipse cx="59.5" cy="28" rx="6.6" ry="8.4" fill="#fff"/>${a||'<ellipse cx="42" cy="29" rx="4" ry="4.7" fill="#0b1c2c"/><ellipse cx="58" cy="29" rx="4" ry="4.7" fill="#0b1c2c"/><circle cx="40.2" cy="26.4" r="1.7" fill="#fff"/><circle cx="56.2" cy="26.4" r="1.7" fill="#fff"/><circle cx="43.6" cy="31.6" r=".8" fill="#fff"/><circle cx="59.6" cy="31.6" r=".8" fill="#fff"/>'}</g>`;
-const ln='fill="none" stroke="#0b1c2c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"';
-const grin=(y=38,w=9,h=9)=>`<path d="M${50-w} ${y}h${2*w}q-1 ${h}-${w} ${h}t-${w}-${h}z" fill="#0b1c2c"/><path d="M${50-w*.55} ${y+h*.72}q${w*.55}-${h*.45} ${w*1.1} 0-${w*.5} ${h*.4}-${w*1.1} 0z" fill="#ff5a7a"/>`;
-const FACES={smile:()=>eyes()+`<path d="M42 40q8 7 16 0" ${ln}/>`,
-wink:()=>`<ellipse cx="40.5" cy="28" rx="6.6" ry="8.4" fill="#fff"/><ellipse cx="42" cy="29" rx="4" ry="4.7" fill="#0b1c2c"/><circle cx="40.2" cy="26.4" r="1.7" fill="#fff"/><path d="M53 29q6-6 12 0" ${ln}/><path d="M42 40q9 8 17-1" ${ln}/>`,
-tongue:()=>eyes()+`<path d="M41 39h18" ${ln}/><path d="M48 40h9v6q-4.500 5-9 0z" fill="#ff6a8a" stroke="#a81f50" stroke-width="1.4"/>`,
-cat:()=>eyes()+`<path d="M43 40q3.500 5 7 0 3.500 5 7 0" ${ln}/><path d="M50 37l-3-2.500h6z" fill="#ff7a9c"/><path d="M22 34l11 2M22 42l11-2M78 34l-11 2M78 42l-11-2" stroke="#0b1c2c" stroke-width="1.7" stroke-linecap="round"/>`,
-hearts:()=>[40.5,59.5].map(x=>`<path transform="translate(${x} 28) scale(1.25)" d="M0 7C-8 1-8-6-4-6q3 0 4 3 1-3 4-3c4 0 4 7-4 13z" fill="#ff2f64" stroke="#fff"/><ellipse cx="${x-3}" cy="24" rx="1.800" ry="1.300" fill="#fff"/>`).join('')+grin(),
-visor:()=>`<defs><linearGradient id="vz" x2="0" y2="1"><stop stop-color="#4a5a6a"/><stop offset=".45" stop-color="#0b1420"/><stop offset="1" stop-color="#22303e"/></linearGradient></defs><rect x="25" y="18" width="50" height="18" rx="9" fill="url(#vz)" stroke="#e8f4fa" stroke-width="2.200"/><rect class="scan" x="30" y="24.500" width="14" height="6" rx="3" fill="#35f0d0"/><path d="M30 21.500q20-3 40 0" stroke="#fff" stroke-width="1.800" opacity=".6" fill="none"/><path d="M42 43h16" ${ln} stroke-dasharray="3 4"/>`,
-smug:()=>eyes('<ellipse cx="44" cy="29" rx="3.800" ry="4.300" fill="#0b1c2c"/><ellipse cx="63" cy="29" rx="3.800" ry="4.300" fill="#0b1c2c"/><circle cx="42.600" cy="27" r="1.400" fill="#fff"/><circle cx="61.600" cy="27" r="1.400" fill="#fff"/>')+`<path d="M33 18l13 4M67 18l-13 4" ${ln}/><path d="M43 41q9 3 15-4" ${ln}/>`,
-sleepy:()=>`<path d="M34 28q6.500 5 13 0M53 28q6.500 5 13 0" ${ln}/><ellipse cx="50" cy="41" rx="3.500" ry="4" fill="#0b1c2c"/><path d="M70 14h6l-6 7h6M79 4h5l-5 6h5" fill="none" stroke="#fff" stroke-width="2"/>`,
-starry:()=>[40.5,59.5].map(x=>`<path transform="translate(${x} 28) scale(1.300)" d="M0-7l2 4.700 5 .5-3.800 3.300L4.300 7 0 4.300-4.300 7l1.100-5.500L-7-1.800l5-.5z" fill="#ffd21c" stroke="#8a4a00" stroke-width=".9"/>`).join('')+grin(38,9,10),
-shades:()=>`<defs><linearGradient id="sz" x2="1" y2="1"><stop stop-color="#5a6a7a"/><stop offset=".4" stop-color="#0a121c"/><stop offset="1" stop-color="#1c2a3a"/></linearGradient></defs><path d="M27 21h46v4q-1 11-11 11-9 0-10-11h-4q-1 11-10 11-10 0-11-11z" fill="url(#sz)"/><path d="M31 24h9l-5 8zM55 24h9l-5 8z" fill="#8fe0ff" opacity=".85"/><path d="M43 42q7 5 14 0" ${ln}/>`,
-sad:()=>eyes()+`<path d="M34 17l9-3M66 17l-9-3M42 45q8-8 16 0" ${ln}/>`,yay:()=>`<path d="M34 31q6-10 12 0M54 31q6-10 12 0" ${ln}/>`+grin(37,10,11)};
-const HATS=['sprout','cap','snorkel','phones','propeller','frog','party','bucket','chef','cowboy','tophat','headset','wizard','halo','crown','cone','duck','bulb','bowl','disc','bonsai'],PROPS=['balloon','scarf','fishbowl','cape','mug','flower','skate','guitar','boombox','wings','jetpack','plane','pinwheel','lantern','player','koi'];
-const COLORS=['sky','lime','tangerine','bubblegum','grape','mint','cherry','sunny','chrome','gold','melon','jelly','lava','ocean','galaxy','prism','pearl','signal','slime','metro'];
+const V=2,art=n=>`art/${n}.webp?${V}`;
+const FR='x="-10" y="-30" width="120" height="140"',lay=n=>`<image href="${art(n)}" ${FR}/>`;
+const keys=t=>CATALOG.ITEMS.filter(i=>i.type===t).map(i=>i.key),FACES=keys('face'),HATS=keys('hat'),PROPS=keys('prop'),COLORS=keys('color'),MOVING=CATALOG.MOVING;
+const BACK=['wings','cape','jetpack'],HANG=['balloon','lantern','plane','jelly','koi','dolphin'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+// Auras come in two halves, one behind the buddy and one in front.
+const im=(n,x,y,w,h=w,c='',s='')=>`<image class="${c}" style="${s}" href="${art(n)}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>`;
 const AURAS={
-petals:`<g class="spin">${Array.from({length:9},(_,i)=>`<path transform="rotate(${i*40} 50 55) translate(50 ${4+i%3*6}) rotate(40)" d="M0 0q7-7 11 1-5 7-11-1z" fill="${i%2?'#ff9ac8':'#ffd0e6'}" stroke="#d14f8f" stroke-width=".6"/>`).join('')}</g>`,
-notes:'<g fill="#fff" stroke="#0a5c98" stroke-width="1.200"><path class="up" d="M8 40V22l12-3v17a4.500 3.500 0 1 1-3-3v-9l-6 1.500V43a4.500 3.500 0 1 1-3-3z"/><path class="up b" d="M88 52V36h3q5 3 5 8-2-3-5-3v13a4.500 3.500 0 1 1-3-2z"/></g>',
-storm:'<defs><linearGradient id="stz" x2="0" y2="1"><stop stop-color="#e8f0f6"/><stop offset="1" stop-color="#6a7c8c"/></linearGradient></defs><path d="M20-10a10 10 0 0 1 11-14 14 14 0 0 1 26-1 12 12 0 0 1 20 8 8 8 0 0 1-2 15H27a8 8 0 0 1-7-8z" fill="url(#stz)"/><g class="rain" stroke="#bfeaff" stroke-width="2.500" stroke-linecap="round"><path d="M16 14l-3 10M6 34l-3 10M84 14l-3 10M96 34l-3 10M8 56l-3 10M94 60l-3 10"/></g>',
-sparkle:'<g fill="#fff" stroke="#ffc533" stroke-width=".8">'+[[4,30,1],[96,24,.9],[8,76,.8],[96,72,1.2],[22,0,.8],[82,-4,1]].map(([x,y,s],i)=>`<path class="twk" style="animation-delay:-${i*.4}s" transform="translate(${x} ${y}) scale(${s})" d="M0-9l2.200 6.800L9 0 2.200 2.200 0 9l-2.200-6.800L-9 0l6.800-2.200z"/>`).join('')+'</g>',
-flame:'<defs><radialGradient id="flz" cy=".8"><stop stop-color="#fff"/><stop offset=".4" stop-color="#7ae4ff"/><stop offset="1" stop-color="#1a7aff" stop-opacity=".2"/></radialGradient></defs><g class="flame"><path d="M50-26c7 24 42 34 46 76 3 38-18 62-46 62S1 88 4 50c2-18 13-24 15-40 7 6 10 11 11 20 9-18 16-32 20-56z" fill="url(#flz)" opacity=".85"/></g>',
-bubbles:`<g>${[[4,30,13],[97,44,11],[8,78,9],[94,84,15],[20,2,9],[84,8,10]].map(([x,y,r])=>`<image class="up" href="${art('u/bub')}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>`).join('')}</g>`,
-sunburst:`<defs><radialGradient id="sbz"><stop stop-color="#fff6b0"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="64" fill="url(#sbz)"/><g class="spin" fill="#ffe45c">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 50 55)" d="M45 55L50-8l5 63z" opacity="${i%2?.35:.75}"/>`).join('')}</g>`,
-orbit:'<g class="spin"><circle cx="50" cy="55" r="53" fill="none" stroke="#fff" stroke-width="2.500" stroke-dasharray="30 12"/><circle cx="50" cy="2" r="6.500" fill="#ffc533" stroke="#fff"/><circle cx="50" cy="108" r="5" fill="#22c1f0" stroke="#fff"/></g>',
-aurora:'<defs><radialGradient id="auz"><stop stop-color="#5ff0c0"/><stop offset="1" stop-color="#5ff0c0" stop-opacity="0"/></radialGradient><radialGradient id="auy"><stop stop-color="#a86bff"/><stop offset="1" stop-color="#a86bff" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="50" rx="66" ry="66" fill="url(#auz)"/><ellipse class="spin" cx="62" cy="50" rx="58" ry="44" fill="url(#auy)"/><ellipse class="spin" cx="40" cy="62" rx="46" ry="60" fill="url(#auy)"/>'};
-const DEF={color:'sky',face:'smile',hat:'none',prop:'none',aura:'none'},FR='x="-10" y="-30" width="120" height="140"',lay=n=>`<image href="${art(n)}" ${FR}/>`;
-const CASTED=/^[a-z]{3,8}$/;
-// p is anyone with a .look, or a .cast member; mood is 'yay' or 'sad' and wins over the face for a moment.
+petals:()=>[`<g class="spin">${Array.from({length:9},(_,i)=>`<g transform="rotate(${i*40} 50 48)">${im('u/petal',50,-10+i%3*7,11+i%2*4)}</g>`).join('')}</g>`,''],
+notes:()=>['',[[6,36,16],[95,20,14],[92,66,18],[10,78,13]].map(([x,y,z],i)=>im('w/note',x,y,z,z*1.33,'up','animation-delay:-'+i*.7+'s')).join('')],
+storm:()=>['',im('u/cloud',50,-16,60,32,'drft')+'<g class="rain" stroke="#8fdcff" stroke-width="2.4" stroke-linecap="round"><path d="M16 14l-3 10M6 34l-3 10M84 14l-3 10M96 34l-3 10M8 56l-3 10M94 60l-3 10"/></g>'],
+sparkle:()=>['',[[4,30,17],[96,20,14],[8,76,13],[95,72,18],[20,-4,13],[84,-8,15]].map(([x,y,z],i)=>im('w/glint',x,y,z,z,'twk','animation-delay:-'+i*.4+'s')).join('')],
+flame:()=>['<defs><radialGradient id="flz" cy=".8"><stop stop-color="#fff"/><stop offset=".4" stop-color="#7ae4ff"/><stop offset="1" stop-color="#1a7aff" stop-opacity=".15"/></radialGradient></defs><g class="flame"><path d="M50-26c7 24 42 34 46 76 3 38-18 62-46 62S1 88 4 50c2-18 13-24 15-40 7 6 10 11 11 20 9-18 16-32 20-56z" fill="url(#flz)" opacity=".85"/></g>',''],
+bubbles:()=>[im('u/bub',10,-2,20,20,'up'),[[2,34,24],[98,48,20],[6,82,16],[96,88,26],[86,4,18]].map(([x,y,z],i)=>im('u/bub',x,y,z,z,'up','animation-delay:-'+i*.6+'s')).join('')],
+sunburst:()=>[`<g class="spin">${im('w/sun',50,46,132)}</g>`,''],
+orbit:()=>['<g class="spin"><circle cx="50" cy="48" r="55" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="40 10"/>'+im('u/globe',50,-8,17)+im('k/ball',50,103,9)+'</g>',''],
+swoosh:()=>{const p=(d,c,w,o)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;return[`<g class="swsh">${p('M-6 88C22 116 84 70 104 26S70-26 44-20','#7ee0ff',9,.55)+p('M-8 78C24 104 80 62 98 26S72-20 48-16','#b8f04a',5,.8)+p('M-4 96C26 120 92 78 108 28','#fff',2.4,.95)}</g>`,`<g class="swsh b">${p('M104 70C78 108 26 104-4 74','#fff',2.2,.9)+p('M106 80C78 116 24 112-6 84','#5ad2ff',5,.5)}</g>`]},
+aurora:()=>['<defs><radialGradient id="auz"><stop stop-color="#5ff0c0"/><stop offset="1" stop-color="#5ff0c0" stop-opacity="0"/></radialGradient><radialGradient id="auy"><stop stop-color="#a86bff"/><stop offset="1" stop-color="#a86bff" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="48" rx="68" ry="66" fill="url(#auz)"/><ellipse class="spin" cx="62" cy="48" rx="58" ry="44" fill="url(#auy)"/><ellipse class="spin" cx="40" cy="60" rx="46" ry="60" fill="url(#auy)"/>','']};
+const DEF={color:'sky',face:'smile',hat:'none',prop:'none',aura:'none'};
+const read=p=>{const L={...DEF,...(p.look||{})};return{color:COLORS.includes(L.color)?L.color:'sky',face:L.face!=='smile'&&FACES.includes(L.face)?L.face:'',hat:L.hat!=='none'&&HATS.includes(L.hat)?L.hat:'',prop:L.prop!=='none'&&PROPS.includes(L.prop)?L.prop:'',aura:L.aura}};
+// p is anyone with a .look, or a .cast member. Mood is 'yay' or 'sad', and shows in how they stand.
+// Big buddies (class "bod") get the moving pictures. Small ones, slow computers and reduced motion get the still ones.
 function buddy(p,mood,extra=''){
- if(extra.includes('class="'))extra=extra.replace('class="','class="bd3 ');else extra+=' class="bd3"';
- const head=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -30 120 140" aria-hidden="true" ${extra}>`,mv=`<g class="mv mv-${/^[a-z]+$/.test(p.move||'')?p.move:'bob'}">`;
- if(CASTED.test(p.cast||''))return head+mv+`<ellipse cx="50" cy="105" rx="32" ry="4.500" fill="#04263c" opacity=".22"/>`+lay('b/z-'+p.cast+(mood==='yay'||mood==='sad'?'-'+mood:''))+'</g></svg>';
- const L={...DEF,...(p.look||{})},c=COLORS.includes(L.color)?L.color:'sky';
- return (head+(AURAS[L.aura]||'')+mv+`<ellipse cx="50" cy="105" rx="33" ry="4.500" fill="#04263c" opacity=".25"/>`+lay('b/c-'+c)+(c==='metro'?`<g style="filter:invert(1)">${FACES[mood]?.()||(FACES[L.face]||FACES.smile)()}</g>`:FACES[mood]?.()||(FACES[L.face]||FACES.smile)())+(HATS.includes(L.hat)?lay('b/h-'+L.hat):'')+(PROPS.includes(L.prop)?lay('b/p-'+L.prop):'')+'</g></svg>').replace(/(\.\d)00(?=[^0-9])/g,'$1')}
+ const live=/\bbod\b/.test(extra)&&!calm.matches&&!document.body.classList.contains('lite'),md=mood==='yay'||mood==='sad'?' md-'+mood:'';
+ if(extra.includes('class="'))extra=extra.replace('class="',`class="bd3${md} `);else extra+=` class="bd3${md}"`;
+ if(!/viewBox=/.test(extra))extra+=' viewBox="-10 -30 120 140"';
+ const head=`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${extra}>`,mv=`<g class="mv mv-${/^[a-z]+$/.test(p.move||'')?p.move:'bob'}">`;
+ if(/^[a-z]{3,8}$/.test(p.cast||''))return head+mv+`<ellipse cx="50" cy="105" rx="32" ry="4.5" fill="#04263c" opacity=".22"/><g class="bc bc-${p.cast}">`+lay('b/z-'+p.cast+(md?'-'+mood:''))+'</g></g></svg>';
+ const L=read(p),a=n=>live&&MOVING.includes(n)?'-a':'',c=L.color,fin=live&&MOVING.includes('c-'+c)?'-a':'',[ab,af]=AURAS[L.aura]?.()||['',''];
+ const prop=L.prop?`<g class="bp${HANG.includes(L.prop)?' hang':''}">${lay('b/p-'+L.prop+a('p-'+L.prop))}</g>`:'',back=BACK.includes(L.prop);
+ return head+ab+mv+'<ellipse cx="50" cy="105" rx="33" ry="4.5" fill="#04263c" opacity=".25"/>'+(back?prop:'')+`<g class="bt">${lay('b/t-'+c+(mood==='yay'?'-yay':fin))}</g><g class="bh">${lay('b/o-'+c+fin)}${L.face?lay('b/f-'+L.face+a('f-'+L.face)):''}${L.hat?lay('b/h-'+L.hat+a('h-'+L.hat)):''}</g>`+(back?'':prop)+'</g>'+af+'</svg>'}
 // Pictures for the canvas games. They fill in as soon as they arrive.
 const pics={};const pic=n=>pics[n]||=Object.assign(new Image,{src:art(n)});
 const imgs={};
-buddy.img=(p,mood)=>{const k=JSON.stringify([p.look,p.cast,mood]);if(!imgs[k]){const c=document.createElement('canvas');c.width=240;c.height=280;const x=c.getContext('2d'),L={...DEF,...(p.look||{})},col=COLORS.includes(L.color)?L.color:'sky',parts=p.cast?[pic('b/z-'+p.cast+(mood?'-'+mood:''))]:[pic('b/c-'+col),Object.assign(new Image(240,280),{src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -30 120 140" width="240" height="280">${(FACES[mood]?.()||(FACES[L.face]||FACES.smile)()).replace(/(\.\d)00(?=[^0-9])/g,'$1')}</svg>`)}),...(HATS.includes(L.hat)?[pic('b/h-'+L.hat)]:[]),...(PROPS.includes(L.prop)?[pic('b/p-'+L.prop)]:[])];
+buddy.img=(p,mood)=>{const k=JSON.stringify([p.look,p.cast,mood]);if(!imgs[k]){const c=document.createElement('canvas');c.width=240;c.height=280;const x=c.getContext('2d'),L=read(p),b=BACK.includes(L.prop),pr=L.prop?['b/p-'+L.prop]:[],parts=(p.cast?['b/z-'+p.cast+(mood?'-'+mood:'')]:[...(b?pr:[]),'b/t-'+L.color+(mood==='yay'?'-yay':''),'b/o-'+L.color,...(L.face?['b/f-'+L.face]:[]),...(L.hat?['b/h-'+L.hat]:[]),...(b?[]:pr)]).map(pic);
  const paint=()=>{x.clearRect(0,0,240,280);parts.forEach(i=>i.complete&&i.naturalWidth&&x.drawImage(i,0,0,240,280))};parts.forEach(i=>i.complete?0:i.addEventListener('load',paint));paint();imgs[k]=c}return imgs[k]};
-buddy.pic=pic;buddy.art=art;buddy.src=n=>`<img src="${art(n)}" alt="" draggable="false">`;
+buddy.pic=pic;buddy.art=art;buddy.src=(n,c='')=>`<img src="${art(n)}" alt="" draggable="false" class="${c}">`;
 window.Buddy=buddy;
 }

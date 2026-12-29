@@ -52,7 +52,7 @@ def coral(p,s,c,seed=0,n=7):
  for i in range(n):
   a=i/n*6.28;q=r.uniform(.25,.5)*s;h=r.uniform(.6,1.2)*s;tube([p,(p[0]+math.cos(a)*q*.5,p[1]+math.sin(a)*q*.5,p[2]+h*.5),(p[0]+math.cos(a)*q*1.2,p[1]+math.sin(a)*q,p[2]+h)],.085*s,m,radii=[1.3,1,.8]);sph((p[0]+math.cos(a)*q*1.2,p[1]+math.sin(a)*q,p[2]+h),.1*s,m,seg=14)
 def fishlet(p,s,c,flip=1,rz=0):
- m=mat('fl'+c,c,.15,coat=1,sss=.2);sph(p,.3*s,m,(1.45,.6,.9));shape([(0,0),(.4*s*flip,.32*s),(.28*s*flip,0),(.4*s*flip,-.32*s)],.05*s,m,(p[0]+.32*s*flip,p[1],p[2]),b=.02);sph((p[0]-.24*s*flip,p[1]-.15*s,p[2]+.06*s),.07*s,W(),seg=14);sph((p[0]-.26*s*flip,p[1]-.2*s,p[2]+.06*s),.04*s,K(),seg=14)
+ m=mat('fl'+c,c,.15,coat=1,sss=.2);sph(p,.3*s,m,(1.45,.6,.9));shape([(0,0),(.4*s*flip,.32*s),(.28*s*flip,0),(.4*s*flip,-.32*s)],.05*s,m,(p[0]+.32*s*flip,p[1],p[2]),b=.02)
  shape([(-.12*s,0),(.0,.24*s),(.16*s*flip,.05*s)],.03*s,m,(p[0],p[1],p[2]+.22*s),b=.015)
 def hotair(p,s,cs=('#ff5a3c','#ffffff','#ffc020')):
  n=12
