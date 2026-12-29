@@ -1,6 +1,6 @@
 // Skylobby server: pages, accounts, the economy, moderation. Live chat and matches are in live.js.
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
-const A=require('./auth'),F=require('./filter'),mail=require('./mail'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live');
+const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),DEEP=require('../public/deep-data.js'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live');
 const TEST=!!process.env.SKY_TEST,DAY=864e5;
 function create(opt={}){
 const D=openDb(opt.dir||process.env.DATA_DIR||path.join(__dirname,'../data')),PROD=process.env.NODE_ENV==='production';
@@ -10,9 +10,9 @@ const lim={// A whole school can share one address, so per-address limits are ro
 ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new A.Limit(TEST?1e6:150,9e5),login:new A.Limit(TEST?50:12,9e5),forgotIp:new A.Limit(30,36e5),mail:new A.Limit(5,36e5),op:new A.Limit(TEST?1e6:120,6e4),key:new A.Limit(5,36e5),report:new A.Limit(12,36e5)};
 
 /* ---------- people ---------- */
-const user=id=>{const u=D.get('SELECT * FROM users WHERE id=?',id);if(u){u.state={...C.fresh(),...JSON.parse(u.state)};u.blocks=JSON.parse(u.blocks)}return u};
+const user=id=>{const u=D.get('SELECT * FROM users WHERE id=?',id);if(u){u.state=C.upgrade(JSON.parse(u.state));u.blocks=JSON.parse(u.blocks)}return u};
 const put=u=>{for(const i of C.earned(u.state))u.state.own.push(i.id);D.run('UPDATE users SET state=?,blocks=?,pts=? WHERE id=?',JSON.stringify(u.state),JSON.stringify(u.blocks),C.standing(u.state),u.id)};
-const pub=u=>({uid:u.id,name:u.name,look:C.lookOf(u.state.on),title:u.state.on.title,fx:u.state.on.name,bubble:u.state.on.bubble,pts:C.standing(u.state),wins:C.totalWins(u.state),faction:u.state.faction,role:u.role});
+const pub=u=>({uid:u.id,name:u.name,look:C.lookOf(u.state.on),title:u.state.on.title,fx:u.state.on.name,bubble:u.state.on.bubble,move:C.item(u.state.on.move).key,ped:C.item(u.state.on.ped).key,pts:C.standing(u.state),wins:C.totalWins(u.state),faction:u.state.faction,role:u.role});
 const mine=u=>({uid:u.id,name:u.name,email:u.email,verified:!!u.verified,needsVerify:mail.on()&&!u.verified,role:u.role,muted:u.muted>Date.now()?u.muted:0,blocks:u.blocks.map(b=>({uid:b,name:D.get('SELECT name FROM users WHERE id=?',b)?.name||'Someone'})),state:u.state});
 const canTalk=u=>u.muted>Date.now()?`You are muted until ${new Date(u.muted).toISOString().slice(0,16).replace('T',' ')} UTC.`:mail.on()&&!u.verified?'Confirm your email to chat. The link is in your inbox.':'';
 const war=()=>{const w={vowel:0,hard:0,silent:0,typo:0};for(const r of D.all("SELECT k,v FROM settings WHERE k LIKE 'war_%'"))w[r.k.slice(4)]=+r.v;return w};
@@ -34,7 +34,19 @@ const GAMES={reel:[100,40],spell:[125,20],park:[95,10],plink:[130,20],deep:[105,
 const FLAG={plink:'suns',park:'park',deep:'deep',blob:'blob',bluff:'bluff',chess:'chess'},DAILY=1500;
 const tickets=new Map;setInterval(()=>{const t=Date.now()-6*36e5;for(const[k,v]of tickets)if(v.at<t)tickets.delete(k)},6e5).unref();
 const pay=(u,n)=>{const d=new Date().toISOString().slice(0,10),s=u.state;if(s.day.d!==d)s.day={d,dew:0};n=Math.max(0,Math.min(n,DAILY-s.day.dew));s.day.dew+=n;s.dew+=n;return n};
+const today=()=>new Date().toISOString().slice(0,10);
+// Every finished game counts toward the day's goals and stamp. Goals pay by themselves; missing a day never costs anything.
+function progress(u,{game,won,dew=0,live,puzzle}){const s=u.state,d=today(),done=[];if(s.daily.d!==d)s.daily={d,n:{},kinds:[],got:[]};const n=s.daily.n,add=(k,v=1)=>n[k]=(n[k]||0)+v;add('play');add('g:'+game);if(won)add('win');if(live)add('live');if(puzzle)add('puzzle');if(dew>0)add('dew',dew);s.daily.kinds=[...new Set([...(s.daily.kinds||[]),game])];n.kinds=s.daily.kinds.length;
+ if(s.stamps.d!==d){s.stamps={n:s.stamps.n+1,d};const big=s.stamps.n%7===0,p=big?150:20;s.dew+=p;done.push({text:big?`Stamp ${s.stamps.n}. A full row`:`Daily stamp ${s.stamps.n}`,pay:p})}
+ for(const q of C.quests(d))if(!s.daily.got.includes(q.id)&&(n[q.key]||0)>=q.goal){s.daily.got.push(q.id);s.dew+=q.pay;s.flags.quests=(s.flags.quests||0)+1;done.push({text:q.text,pay:q.pay})}return done}
+const board=(game,uid)=>{const d=today(),rows=D.all('SELECT p.uid,p.score,u.name FROM puzzles p JOIN users u ON u.id=p.uid WHERE p.day=? AND p.game=? AND u.banned<? ORDER BY p.score DESC,p.at LIMIT 200',d,game,Date.now()),i=rows.findIndex(r=>r.uid===uid);return{top:rows.slice(0,10),rank:i<0?0:i+1,of:rows.length,mine:i<0?null:rows[i].score}};
 const OPS={
+ // One try each a day. The server marks the answers itself.
+ puzzle(u,a){const d=today();if(!['park','deep'].includes(a.game))err('No such puzzle');if(D.get('SELECT 1 x FROM puzzles WHERE day=? AND game=? AND uid=?',d,a.game,u.id))err('You already did this one today');const v=Array.isArray(a.answers)?a.answers:[];let score;
+  if(a.game==='park')score=-Math.round(C.daily(d,'park',PARK.Q.length,3).reduce((n,i,k)=>{const g=+v[k];return n+(g>0&&isFinite(g)?Math.min(50,PARK.off(g,PARK.Q[i][2])):50)},0)/3*100);
+  else score=C.daily(d,'deep',DEEP.BANK.length,7).reduce((n,i,k)=>{const b=DEEP.BANK[i],j=typeof v[k]==='string'?DEEP.look(b,v[k].slice(0,80)):-1;return n+(j<0?0:DEEP.depth(b,j))},0);
+  D.run('INSERT INTO puzzles VALUES(?,?,?,?,?)',d,a.game,u.id,score,Date.now());u.state.dew+=40;return{got:40,score,done:progress(u,{game:a.game,puzzle:true}),board:board(a.game,u.id)}},
+ boards(u){return{park:board('park',u.id),deep:board('deep',u.id)}},
  buy(u,a){const i=C.item(a.id),s=u.state;if(!i||i.earn||!(i.price>0))err('That is not for sale');if(s.own.includes(i.id))err('You already own that');if(s.dew<i.price)err('Not enough Dew');s.dew-=i.price;s.own.push(i.id);s.on[i.type]=i.id},
  equip(u,a){const i=C.item(a.id);if(!i||!u.state.own.includes(i.id))err('You do not own that');u.state.on[i.type]=i.id},
  treat(u){if(u.state.dew<C.TREAT)err('Not enough Dew');u.state.dew-=C.TREAT;u.state.given+=30;return()=>live.all({t:'party',by:pub(u)})},
@@ -45,7 +57,7 @@ const OPS={
    if(k.game==='spell'&&k.mode==='pve'){if(C.FACTIONS.includes(k.ch))s.flags['f_'+k.ch]=true;else if(k.ch==='auto'&&C.FACTIONS.every(f=>s.flags['f_'+f]))s.flags.boss=true}
    if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;addWar(k.ch,1)}
    const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||k.ch==='hard')&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
-  return{got:pay(u,n)}},
+  const got=pay(u,n);return{got,done:sec>=8?progress(u,{game:k.game,won,dew:got}):[]}},
  faction(u,a){if(!C.FACTIONS.includes(a.id))err('No such faction');u.state.faction=a.id},
  rename(u,a){const n=String(a.name||'').trim(),bad=F.name(n);if(bad)err(bad);if(D.get('SELECT 1 x FROM users WHERE name_key=? AND id<>?',n.toLowerCase(),u.id))err('That name is taken');D.run('UPDATE users SET name=?,name_key=? WHERE id=?',n,n.toLowerCase(),u.id);u.name=n},
  block(u,a){if(a.uid===u.id||!user(a.uid))err('No such player');if(!u.blocks.includes(a.uid)){if(u.blocks.length>=500)err('Your hidden list is full');u.blocks.push(a.uid)}},
@@ -106,12 +118,12 @@ const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeade
   const b=await read(req);req.user=byToken(cookie(req));const[,,a,x]=p.split('/'),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k||'');
   if(!x&&has(API,a))return json(200,await API[a](b,req,res));const u=req.user;if(!u)return json(401,{error:'Sign in first',signedOut:true});if(!lim.op.hit(u.id))return json(429,{error:'Slow down a little.'});
   if(!x&&has(AUTHED,a))return json(200,await AUTHED[a](b,u,req,res));
-  if(a==='op'&&has(OPS,x)){let r;try{const own=u.state.own.length;r=D.tx(()=>{const q=OPS[x](u,b);put(u);return q});const extra=typeof r==='function'?(r(),{}):r||{};if(x!=='play')live.player(pub(u));if(x==='block'||x==='unblock')live.blocks(u.id,u.blocks);if(x==='result'&&u.state.war)live.war();return json(200,{...extra,earned:x==='result'?u.state.own.slice(own):[],me:mine(u)})}catch(e){if(e.say)return json(e.status,{error:e.message,me:mine(user(u.id))});throw e}}
+  if(a==='op'&&has(OPS,x)){let r;try{const own=u.state.own.length;r=D.tx(()=>{const q=OPS[x](u,b);put(u);return q});const extra=typeof r==='function'?(r(),{}):r||{};if(x!=='play'&&x!=='boards')live.player(pub(u));if(x==='block'||x==='unblock')live.blocks(u.id,u.blocks);if(x==='result'&&u.state.war)live.war();return json(200,{...extra,earned:x==='result'?u.state.own.slice(own):[],me:mine(u)})}catch(e){if(e.say)return json(e.status,{error:e.message,me:mine(user(u.id))});throw e}}
   if(a==='mod'&&has(MOD,x)){if(!RANK[u.role])return json(403,{error:'Not allowed'});return json(200,MOD[x](u,b)||{})}
   json(404,{error:'No such thing'})}
  catch(e){if(!e.status)console.error(e);if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'Something broke on our side. Try again.'})}});
 server.headersTimeout=15000;server.requestTimeout=20000;
-const live=Live({server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,log,TEST,sha:A.sha});
+const live=Live({server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha:A.sha});
 D.tidy();const tt=setInterval(()=>{try{D.tidy()}catch(e){console.error('tidy',e)}},6*36e5);tt.unref();
 return{server,D,live,stop:()=>new Promise(r=>{clearInterval(tt);live.stop();server.close(()=>{D.close();r()});server.closeAllConnections?.()})}}
 module.exports=create;

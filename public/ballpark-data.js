@@ -1,0 +1,47 @@
+// Ballpark questions, used by the page and by the server's referee.
+(root=>{
+// [question, unit, answer, napkin math]
+const Q=[
+['How many heartbeats are in an 80-year life, at 70 beats a minute?','beats',2943360000,'70 × 60 × 24 is about 100,000 a day. Times 29,220 days.'],
+['How many ping-pong balls would fill an Olympic pool?','balls',47700000,'The pool holds 2.5 million liters. Balls fill about 64% of the space at 33.5 mL each.'],
+['Fold a sheet of paper in half 42 times. How thick is it, in kilometers?','km',439805,'0.1 mm doubled 42 times is 0.1 × 4.4 trillion mm. That is past the Moon.'],
+['How many ways can six 2×4 LEGO bricks of one color fit together?','ways',915103765,'Counted by computer. The often-quoted older figure, 102,981,500, only counted towers six high.'],
+['How many different five-card poker hands are there?','hands',2598960,'52 × 51 × 50 × 49 × 48, divided by 120 orders.'],
+['How far away is the Moon, in kilometers?','km',384400,'Light takes about 1.28 seconds at 300,000 km a second.'],
+['How far away is the Sun, in kilometers?','km',149600000,'Light takes a bit over 8 minutes at 300,000 km a second.'],
+['How many days are in one billion seconds?','days',11574,'86,400 seconds a day. It comes to almost 32 years.'],
+['100 people all shake hands with each other once. How many handshakes?','handshakes',4950,'100 × 99, divided by 2 because each shake is shared.'],
+['How many steps go to the top of the Eiffel Tower?','steps',1665,'About 300 m tall at roughly 18 cm a step.'],
+['How many rivets hold the Eiffel Tower together?','rivets',2500000,'About 18,000 iron parts, with well over 100 rivets each.'],
+['How many liters of water are in an Olympic pool?','liters',2500000,'50 m × 25 m × 2 m is 2,500 cubic meters.'],
+['How long is the Great Wall of China, counting every branch, in kilometers?','km',21196,'The official 2012 survey counted all dynasties, walls and trenches.'],
+['How deep is the deepest point in the ocean, in meters?','m',10935,'Everest is 8,849 m, and it would fit inside with room to spare.'],
+['How tall is Mount Everest, in meters?','m',8849,'Airliners cruise at 10,000 to 12,000 m, just above it.'],
+['How many years ago did the big dinosaurs die out?','years',66000000,'The impact layer is dated to about 66 million years ago.'],
+['How old is the Earth, in years?','years',4540000000,'Dated from meteorites and the oldest minerals.'],
+['How many breaths do you take in a day, at 16 a minute?','breaths',23040,'16 × 60 × 24.'],
+['How many hairs are on a typical human head?','hairs',100000,'Roughly 150 per square cm across 650 square cm.'],
+['How many bones are in a giraffe\'s neck?','bones',7,'Same as you. They are just very long.'],
+['How many people have walked on the Moon?','people',12,'Six landings, two walkers each.'],
+['How many squares of every size are on a chessboard?','squares',204,'64 + 49 + 36 + 25 + 16 + 9 + 4 + 1.'],
+['How many pennies weigh one metric ton?','pennies',400000,'A US penny is 2.5 g. A million grams divided by 2.5.'],
+['What does one million dollars in $1 bills weigh, in kilograms?','kg',1000,'Each bill weighs about a gram.'],
+['How many soda cans would fill a 150-liter bathtub?','cans',423,'355 mL a can, so not quite three cans per liter.'],
+['How fast does the space station move, in km per hour?','km/h',27600,'Around a 42,000 km orbit every hour and a half.'],
+['How many seconds does sunlight take to reach Earth?','seconds',499,'150 million km at 300,000 km a second.'],
+['How long is the Nile, in kilometers?','km',6650,'About a sixth of the way around the planet.'],
+['How far is it around the Earth at the equator, in kilometers?','km',40075,'The meter was once defined so pole to equator was 10,000 km.'],
+['How big is the Sahara, in square kilometers?','sq km',9200000,'About the size of the United States.'],
+['How hot is the center of the Sun, in Celsius?','°C',15000000,'The surface is only about 5,500.'],
+['How tall is the Burj Khalifa, in meters?','m',828,'163 floors at roughly 4 m, then a very long spire.'],
+['How long was the Titanic, in feet?','feet',882,'Nearly three American football fields.'],
+['How many minutes are in a year?','minutes',525600,'60 × 24 × 365. There is a famous song about it.'],
+['How many words are in the original US Constitution, signatures included?','words',4543,'About nine pages of modern typing.'],
+['How many square feet is an American football field, end zones included?','sq ft',57600,'360 feet by 160 feet.'],
+['How many days are in an 80-year life?','days',29220,'365.25 × 80.'],
+['How fast is light, in km per hour?','km/h',1079252849,'300,000 km a second, times 3,600.'],
+['How tall was the Saturn V Moon rocket, in feet?','feet',363,'About a 36-story building.'],
+['How many grams of water are in a 10-gallon aquarium?','grams',37854,'3.785 liters a gallon, and a liter weighs 1,000 g.']];
+const off=(g,a)=>Math.max(g/a,a/g);
+const D={Q,off};if(typeof module!=='undefined'&&module.exports)module.exports=D;else root.PARK=D;
+})(globalThis);

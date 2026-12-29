@@ -15,7 +15,13 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 - Other players' names and messages are untrusted: escape them or use textContent.
 - No secrets in the repository. They live in Railway's Variables.
 
+- Old saves go through `CATALOG.upgrade()`. A new equip slot needs a free default in `ON0` and an entry in `SLOTS`.
+- Daily goals and stamps never punish a missed day. Keep it that way.
+- Anything a spectator can see must not help a player (`view()` in `server/live.js`).
+
 ## Look
+Themes swap the CSS variables at the top of `public/style.css`; theme-only scenery in `index.html` uses the `t-reef`, `t-snow`, `t-metro` and `t-space` classes. Buddies animate only where they are large (`.res`, `.mirror`, `.item`, `.vs`), never in chat. Respect reduced motion, and the `lite` class the page adds on slow computers.
+
 Glossy glass, sky, water, grass, bubbles. Reuse the classes in `public/style.css`. Buddies appear in every game. Check at 1360px, 700px and 375px wide.
 
 ## Adding a game
