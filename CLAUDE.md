@@ -3,7 +3,9 @@
 A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, buddies, chat) with eight games. See README.md for setup and hosting.
 
 ## How updates ship
-- Never push straight to `main`: Railway puts `main` live. Work on a branch, run `npm test`, open a pull request, and explain the change in plain words. The owner merges it.
+- Never push straight to `main`: Railway puts `main` live. Work on a branch, run `npm test`, open a pull request, and explain the change in plain words.
+- The owner asked Claude to merge finished updates (28 December 2026). Merge only updates the owner asked for, only when the `test` check has passed on the latest commit and the live `/healthz` says `permanent`. Afterwards check that the live site came back up, and tell the owner what changed.
+- Ask the owner before merging anything that deletes or resets player data, or loosens sign-in, the age check, the chat filter or reports.
 - Add or update a test in `test/` when server behavior changes.
 
 ## Rules to keep
