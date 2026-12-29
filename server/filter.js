@@ -12,6 +12,6 @@ function check(text){let t=String(text).replace(/[\u0000-\u001f\u007f\u202a-\u20
  let priv=false;for(const r of PRIV)t=t.replace(r,()=>{priv=true;return'(removed)'});
  t=star(t).replace(/(.)\1{7,}/gu,'$1$1$1$1');if(t.length>12&&t===t.toUpperCase()&&/[A-Z]{8}/.test(t.replace(/\W/g,'')))t=t[0]+t.slice(1).toLowerCase();
  return{ok:true,text:t,priv}}
-const RESERVED=/^(admin|administrator|moderator|mod|staff|system|skylobby|support|owner|marlowe|dj_puddle|wren|toastghost|ozzie|gil|bubba|doug)$/i;
+const RESERVED=/^(admin|test_bot|testbot|administrator|moderator|mod|staff|system|skylobby|support|owner|marlowe|dj_puddle|wren|toastghost|ozzie|gil|bubba|doug)$/i;
 function name(n){if(!/^[A-Za-z0-9_]{3,16}$/.test(n))return'Use 3 to 16 letters, numbers or underscores';if(RESERVED.test(n))return'That name is taken';const f=fold(n).replace(/[^a-z]/g,''),bad=['nigger','nigga','faggot','retard','tranny','kike','fuck','shit','bitch','cunt','whore','slut','porn','pussy','rapist','hitler','penis'];return bad.some(b=>f.replace(/(.)\1+/g,'$1').includes(b.replace(/(.)\1+/g,'$1')))?'Pick a different name':''}
 module.exports={check,name,fold};

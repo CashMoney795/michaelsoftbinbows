@@ -27,5 +27,6 @@ start(el,mode,api,ch,M){let alive=true,g=new Chess,my='w',sel=null,last=null,foe
  // The server's move list is the truth: replay it whenever ours differs.
  function sync(d){const h=g.history();if(h.join()!==d.moves.join()){const more=d.moves.length>h.length&&h.every((m,i)=>m===d.moves[i]);if(!more){g=new Chess;last=null}for(let i=g.history().length;i<d.moves.length;i++)last=g.move(d.moves[i]);sel=null;api.sfx('tap')}ck=d.clock;ckAt=Date.now();if(g.game_over())over=true;render()}
  if(mode==='pve'){foe=LK[ch];ai=new Worker('chess-ai.js');ai.onmessage=e=>{if(!alive||over)return;setTimeout(()=>{if(!alive||over)return;think=false;mv(e.data);render();check()},250)};ai.onerror=()=>api.toast('The house could not start thinking. Reload the page.');render()}else{foe=M.opp;my=M.seat?'b':'w';M.on(m=>{if(m.k==='st')sync(m);else if(m.k==='again')sync(m.data)});render();tick=setInterval(()=>el.querySelectorAll('.ck').forEach(e=>e.outerHTML=left(e.dataset.c).trim()),500)}
+ if(!M)api.tools?.({'Take back a move':()=>{if(think)return;g.undo();g.undo();last=null;sel=null;over=false;render()}});
  return()=>{alive=false;clearInterval(tick);ai?.terminate()}}});
 }

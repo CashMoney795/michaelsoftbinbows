@@ -63,5 +63,6 @@ start(el,mode,api,ch){
  const kd=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName))return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='Enter'&&e.target.closest?.('button'))return;if(/^([a-z]|Enter|Backspace)$/.test(k)){e.preventDefault();type(k)}};
  addEventListener('keydown',kd);K.onclick=e=>{const b=e.target.closest('button');if(b){type(b.dataset.k)}};
  fresh();note=boss?'Type a five-letter word.':'Same word, both boards. Go. '+tip;render();if(!boss)timer=setInterval(tick,250);else if(ch==='typo')timer=setInterval(()=>{if(!alive||busy||document.hidden)return;left-=.25;const t=el.querySelector('#tl');if(t)t.textContent=Math.ceil(Math.max(0,left));if(left<=0){left=25;hp-=6;note='Too slow. Captain Teh hits you for 6.';api.sfx('bad');if(hp<=0)end({won:false,dew:10+(MAX-bhp)/6,line:`The word was ${word.toUpperCase()}. ${BN} had ${bhp} health left.`});render()}},250);document.activeElement?.blur?.();
+ api.tools?.({'Show the word':()=>api.toast(word.toUpperCase()),...(boss?{'Boss to 1 health':()=>{bhp=1;render()},'Heal me':()=>{hp=60;render()}}:{})});
  return()=>{alive=false;clearInterval(timer);clearTimeout(inkT);removeEventListener('keydown',kd)}}});
 }
