@@ -7,8 +7,12 @@ function ev(g){let s=0;const b=g.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++
 const ord=m=>(m.captured?10*V[m.captured]-V[m.piece]:0)+(m.promotion?800:0);
 function quiet(g,a,b,d){const e=ev(g);if(d===0||e>=b)return e;if(e>a)a=e;for(const m of g.moves({verbose:true}).filter(m=>m.captured).sort((x,y)=>ord(y)-ord(x))){g.move(m);const s=-quiet(g,-b,-a,d-1);g.undo();if(s>=b)return s;if(s>a)a=s}return a}
 function search(g,d,a,b,ply){if((++nodes&63)===0&&Date.now()>end)throw 'time';if(d===0)return quiet(g,a,b,2);const ms=g.moves({verbose:true});if(!ms.length)return g.in_check()?-1e5+ply:0;if(ply&&g.insufficient_material())return 0;ms.sort((x,y)=>ord(y)-ord(x));let best=-1e9;for(const m of ms){g.move(m);const s=-search(g,d-1,-b,-a,ply+1);g.undo();if(s>best)best=s;if(s>a)a=s;if(a>=b)break}return best}
-onmessage=e=>{const{fen,level}=e.data,g=new Chess(fen),ms=g.moves({verbose:true}).sort((x,y)=>ord(y)-ord(x));let pick=ms[0];
- const blur={easy:260,medium:45,hard:4}[level],max={easy:1,medium:2,hard:4}[level];end=Date.now()+{easy:500,medium:1500,hard:2600}[level];
+// How strong each rival plays: how much they misjudge, how far ahead they look, how long they may think.
+const L={dewey:[330,1,300],kevin:[210,1,400],gale:[120,2,900],wattson:[70,2,1100],rhonda:[40,3,1400],orin:[14,3,1900],abyssa:[6,4,2300],moss:[1,5,3000]};
+onmessage=e=>{const{fen,level,coach,id}=e.data,g=new Chess(fen),ms=g.moves({verbose:true}).sort((x,y)=>ord(y)-ord(x));if(!ms.length)return postMessage({id,none:true});let pick=ms[0],score=0;nodes=0;
+ const[blur,max,time]=coach?[0,3,e.data.time||900]:L[level]||L.gale;end=Date.now()+time;
+ // Kevin sometimes simply does not notice what is going on.
+ if(level==='kevin'&&!coach&&Math.random()<.18){const m=ms[Math.random()*ms.length|0];return postMessage({id,from:m.from,to:m.to})}
  const jit=ms.map(()=>Math.random()*blur);
- try{for(let d=1;d<=max;d++){let b=-1e9,p=null;ms.forEach((m,i)=>{g.move(m);let s;try{s=-search(g,d-1,-1e9,-(b-blur),1)+jit[i]}finally{g.undo()}if(s>b){b=s;p=m}});if(p)pick=p}}catch(x){if(x!=='time')throw x}
- postMessage({from:pick.from,to:pick.to})};
+ try{for(let d=1;d<=max;d++){let b=-1e9,p=null;ms.forEach((m,i)=>{g.move(m);let s;try{s=-search(g,d-1,-1e9,-(b-blur),1)+jit[i]}finally{g.undo()}if(s>b){b=s;p=m}});if(p){pick=p;score=b;const k=ms.indexOf(p);ms.unshift(...ms.splice(k,1));jit.unshift(...jit.splice(k,1))}}}catch(x){if(x!=='time')throw x}
+ postMessage({id,from:pick.from,to:pick.to,score})};
