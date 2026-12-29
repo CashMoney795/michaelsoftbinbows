@@ -62,7 +62,10 @@ const OPS={
   s.plays[k.game]=(s.plays[k.game]||0)+1;let n=Math.round(Math.max(0,Math.min(+a.dew||0,won?max:40)));if(sec<8)n=0;if(won){s.wins[k.game]=(s.wins[k.game]||0)+1;
    if(k.game==='spell'&&k.mode==='pve'){if(C.FACTIONS.includes(k.ch))s.flags['f_'+k.ch]=true;else if(k.ch==='auto'&&C.FACTIONS.every(f=>s.flags['f_'+f]))s.flags.boss=true}
    if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;if(!u.dev)addWar(k.ch,1)}
-   const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||k.ch==='hard')&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
+   const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||['orin','abyssa','moss'].includes(k.ch))&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
+  // Which rival was beaten. The page may only name one of the eight, and chess and rival modes must match who was picked.
+  if(won&&C.RIVALS.includes(a.foe)&&(!C.RIVALS.includes(k.ch)||k.ch===a.foe))s.rivals[a.foe]=(s.rivals[a.foe]||0)+1;
+  if(k.game==='chess'&&k.mode==='mate')s.flags.mates=(s.flags.mates||0)+Math.max(0,Math.min(5,Math.floor(sec/3),a.mates|0));
   const got=pay(u,n);return{got,done:sec>=8?progress(u,{game:k.game,won,dew:got}):[]}},
  faction(u,a){if(!C.FACTIONS.includes(a.id))err('No such faction');u.state.faction=a.id},
  rename(u,a){const n=String(a.name||'').trim(),bad=F.name(n);if(bad)err(bad);if(D.get('SELECT 1 x FROM users WHERE name_key=? AND id<>?',n.toLowerCase(),u.id))err('That name is taken');D.run('UPDATE users SET name=?,name_key=? WHERE id=?',n,n.toLowerCase(),u.id);u.name=n},
@@ -108,8 +111,8 @@ const AUTHED={
   if(m&&RANK[user(t).role]===0&&D.get('SELECT COUNT(*) n FROM reports WHERE msg=?',m.id).n>=3){D.run('UPDATE messages SET hidden=1 WHERE id=?',m.id);live.all({t:'del',id:m.id})}live.staff({t:'reports',n:D.get('SELECT COUNT(*) n FROM reports WHERE open=1').n});return{}}};
 
 /* ---------- http ---------- */
-const files=new Map,PUB=path.join(__dirname,'../public'),TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',png:'image/png',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json'};
-for(const f of fs.readdirSync(PUB)){let b=fs.readFileSync(path.join(PUB,f));if(f.endsWith('.html'))b=Buffer.from(b.toString().replaceAll('{{CONTACT}}',(process.env.CONTACT_EMAIL||'the person who runs this site').replace(/[&<>"]/g,'')));files.set('/'+f,{b,z:zlib.gzipSync(b,{level:9}),tag:'"'+crypto.createHash('sha1').update(b).digest('base64url')+'"',type:TYPE[f.split('.').pop()]||'application/octet-stream'})}
+const files=new Map,PUB=path.join(__dirname,'../public'),TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',png:'image/png',webp:'image/webp',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json'};
+for(const n of fs.readdirSync(PUB,{recursive:true})){const f=n.split(path.sep).join('/');if(!f.split('/').pop().includes('.'))continue;let b=fs.readFileSync(path.join(PUB,f));if(f.endsWith('.html'))b=Buffer.from(b.toString().replaceAll('{{CONTACT}}',(process.env.CONTACT_EMAIL||'the person who runs this site').replace(/[&<>"]/g,'')));files.set('/'+f,{b,z:/webp|png/.test(f)?b:zlib.gzipSync(b,{level:9}),tag:'"'+crypto.createHash('sha1').update(b).digest('base64url')+'"',type:TYPE[f.split('.').pop()]||'application/octet-stream'})}
 const HEAD={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'"};
 const ip=req=>process.env.RAILWAY_ENVIRONMENT_NAME||process.env.RAILWAY_ENVIRONMENT?String(req.headers['x-real-ip']||req.socket.remoteAddress):PROD?(String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress):req.socket.remoteAddress;
 const sameSite=req=>{const o=req.headers.origin;if(!o)return false;try{return new URL(o).host===req.headers.host}catch{return false}};
@@ -118,7 +121,7 @@ const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeade
  const json=(s,o)=>{const b=JSON.stringify(o);res.writeHead(s,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(b)};
  try{if(p==='/healthz')return json(200,{ok:true,storage:ST.safe?'permanent':'temporary'});
   if(!p.startsWith('/api/')){if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Not allowed'});const f=files.get(p==='/'?'/index.html':files.has(p)?p:p+'.html');if(!f){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Nothing here. Try the lobby.')}
-   res.setHeader('ETag',f.tag);res.setHeader('Cache-Control','no-cache');if(req.headers['if-none-match']===f.tag){res.writeHead(304);return res.end()}const z=/gzip/.test(req.headers['accept-encoding']||'')&&!/png/.test(f.type);res.writeHead(200,{'Content-Type':f.type,Vary:'Accept-Encoding',...(z?{'Content-Encoding':'gzip'}:{}),'Content-Length':(z?f.z:f.b).length});return res.end(req.method==='HEAD'?undefined:z?f.z:f.b)}
+   res.setHeader('ETag',f.tag);res.setHeader('Cache-Control',f.type==='image/webp'?'public, max-age=604800':'no-cache');if(req.headers['if-none-match']===f.tag){res.writeHead(304);return res.end()}const z=/gzip/.test(req.headers['accept-encoding']||'')&&!/png|webp/.test(f.type);res.writeHead(200,{'Content-Type':f.type,Vary:'Accept-Encoding',...(z?{'Content-Encoding':'gzip'}:{}),'Content-Length':(z?f.z:f.b).length});return res.end(req.method==='HEAD'?undefined:z?f.z:f.b)}
   if(req.method!=='POST')return json(405,{error:'Not allowed'});
   // Other websites cannot make a signed-in browser act here: same-origin JSON only.
   if(!sameSite(req)||!/^application\/json/.test(req.headers['content-type']||''))return json(403,{error:'Not allowed'});
