@@ -2,29 +2,7 @@ from wear import *
 INK='#0b1c2c'
 def ink():return mat('ink',INK,.25,coat=1)
 def arc(x,z,w,h,y,m,r=.05,up=1,n=7):return tube([(x+(i/(n-1)-.5)*w,y,z+up*h*math.sin(i/(n-1)*math.pi)) for i in range(n)],r,m)
-def face(c,s,mood='',m=None,gap=.42,er=.2,white=True,mouth=True,iris=None,lid=0,brow=None,lash=None,mw=.55):
- """c = middle of the face on the front surface, s = size"""
- x,y,z=c;m=m or ink();w=mat('eyew','#ffffff',.08,coat=1)
- for d in(-1,1):
-  X_=x+d*gap*s
-  if mood=='yay':arc(X_,z,er*2.1*s,er*1.3*s,y,m,.065*s)
-  else:
-   if white:sph((X_,y,z),er*1.25*s,w,(1,.35,1.25))
-   sph((X_-d*.03*s,y-(.3*er*s if white else 0),z-.02*s),er*(.72 if white else .9)*s,mat('ir'+iris,iris,.1,coat=1) if iris else m,(1,.4,1.1))
-   if iris:sph((X_-d*.03*s,y-.48*er*s,z-.02*s),er*.42*s,m,(1,.4,1.1))
-   sph((X_-d*.03*s-.05*s,y-.62*er*s,z+.07*s),er*.24*s,mat('gli','#ffffff',.1,emit=1),seg=12)
-   if lid:
-    L=mat('lid'+str(lid),lid,.2,coat=1);sph((X_,y-.02,z+er*(.62 if mood!='sad' else .45)*s),er*1.42*s,L,(1,.42,.72))
-  if lash:
-   for k in range(3):tube([(X_+d*(er*.9+k*.02)*s,y-.05,z+er*(.7+k*.35)*s),(X_+d*(er*1.9-k*.12)*s,y-.08,z+er*(1.0+k*.5)*s)],.03*s,m)
-  if mood=='sad' or brow:
-   t=(.12 if mood=='sad' else brow)*s;tube([(X_-.2*s,y-.03,z+er*1.9*s-(-d*t)),(X_+.2*s,y-.03,z+er*1.9*s+(-d*t))],.05*s,m)
- if not mouth:return
- zz=z-.48*s
- if mood=='yay':
-  shape([(-.3*s,0)]+[(math.cos(a)*.3*s,-abs(math.sin(a))*.36*s) for a in[math.pi+i*math.pi/10 for i in range(11)]],.04,ink(),(x,y-.02,zz+.1*s),b=.02);sph((x,y-.06,zz-.13*s),.13*s,mat('tng','#ff5a7a',.3,coat=1),(1.2,.3,.6))
- elif mood=='sad':arc(x,zz-.08*s,mw*s,.14*s,y,m,.055*s,1)
- else:arc(x,zz+.04*s,mw*s,.15*s,y,m,.055*s,-1)
+def face(*a,**k):return # nobody in this world has one
 def arms(m,z=2.0,x=1.1,r=.22,mood='',hand=None,spread=1.0,y=-.15):
  for s in(-1,1):
   p=[(s*x*.6,0,z),(s*x*1.05,y,z+.05)]+({'yay':[(s*(x+.55*spread),y,z+.55),(s*(x+.8*spread),y,z+1.25)],'sad':[(s*(x+.2),y,z-.5),(s*(x+.18),y,z-1.05)]}.get(mood,[(s*(x+.5*spread),y,z-.25),(s*(x+.75*spread),y,z-.8)]));tube(p,r,m);sph(p[-1],r*1.25,hand or m)
@@ -37,7 +15,7 @@ def dewey(k):
  c=mat('dc','#1ea0f0',.15,emit=.75,emitcol='#28b0ff',coat=1);ramp(c,[(0,'#0a5ad0'),(.5,'#28b0f8'),(1,'#b8f4ff')],lo=.4,hi=4);lathe([(0,.5),(.8,.55),(1.5,1.05),(1.68,1.9),(1.42,2.75),(.9,3.4),(0,3.75)],c)
  for x,z,r in((-.9,2.9,.13),(.8,3.0,.09),(1.1,2.5,.07),(-1.2,1.2,.1)):sph((x,-1.2,z),r,mat('db','#ffffff',.05,alpha=.6),seg=16)
  face((0,-1.74,2.05),1.25,k,gap=.4)
- for s in(-1,1):sph((s*.85,-1.62,1.55),.2,mat('blu','#ff8ac0',.4,alpha=.75),(1.2,.2,.7));sph((s*.6,-.4,.22),.36,c,(1,1.3,.6))
+ for s in(-1,1):sph((s*.6,-.4,.22),.36,c,(1,1.3,.6))
  arms(c,1.5,1.55,.17,k,spread=.7);m=P('#6ad01c');sph((.45,0,5.1),.5,m,(1,.4,.34),rot=(0,-.45,0));tube([(0,0,4.9),(.1,0,5.05),(.5,0,5.2)],.05,P('#3f9a14'))
 @cast
 def kevin(k):
@@ -56,7 +34,6 @@ def gale(k):
  for i in range(3):
   a=rot+i*2*math.pi/3+math.pi/2;o=shape([(0,-.12),(.5,-.3),(1.4,-.24),(2.05,-.04),(2.1,.05),(1.2,.14),(0,.14)],.07,w,(0,.0,4.05),(math.pi/2,-a,0),b=.05,bez=True);sph((math.cos(a)*1.9,-.02,4.05+math.sin(a)*1.9),.12,P('#ff7ab8'))
  sph(c,.95,w,(1,.7,1));tor((0,.1,4.05),.95,.1,P('#ff7ab8'),(math.pi/2,0,0));face((0,-1.0,4.12),1.0,k,iris='#1a9a5a',gap=.36);
- for s in(-1,1):sph((s*.6,-.88,3.82),.16,P('#ffa8c8'),(1.2,.3,.7))
 @cast
 def wattson(k):
  cs=mat('lab','#f2f6f8',.55);lathe([(0,0),(1.25,.02),(1.35,.4),(1.12,1.3),(.85,2.0),(.45,2.2),(0,2.25)],cs);arms(cs,1.8,.9,.24,k,hand=P('#ffb038'));tube([(0,-1.3,.2),(0,-1.17,1.3),(0,-.8,2.1)],.03,P('#a8b8c4'));cube((.62,-1.15,1.1),(.5,.08,.42),cs,(.15,0,.4),b=.03)
@@ -77,8 +54,6 @@ def rhonda(k):
  for l in o.data.materials[0].node_tree.nodes:
   if l.type=='MATH' and l.operation=='SUBTRACT':l.inputs[1].default_value=4.2
  sph((0,.05,4.2),.72,mat('cf','#f6f4ff',.12,coat=1),(1,.45,1));face((0,-.32,4.3),.98,k,gap=.31,er=.17,iris='#c81e8a',lash=1,mouth=k!='',lid='#d050c8' if k!='yay' else 0)
- if not k:
-  l=P('#ff1f6a');sph((-.09,-.36,3.86),.12,l,(1.2,.4,.7));sph((.09,-.36,3.86),.12,l,(1.2,.4,.7));sph((0,-.36,3.8),.13,l,(1.4,.4,.6))
  w=W();tor((0,.0,4.25),1.78,.1,w,(math.pi/2,0,0),(1,1,1.4))
  for s in(-1,1):cyl((s*1.7,-.05,4.15),.42,.34,P('#ff2fa0'),(0,math.pi/2,0),b=.09)
 @cast
@@ -92,12 +67,7 @@ def orin(k):
  cyl((0,0,2.3),.32,.4,g);cube((0,0,3.45),(2.35,1.6,1.75),w,b=.36);cube((0,-.76,3.45),(1.95,.2,1.12),mat('vis','#1a1412',.06,coat=1),b=.16)
  e=mat('led','#ff8a20',.3,emit=5,emitcol='#ff7a10');Y=-.92
  for s in(-1,1):
-  if k=='yay':arc(s*.5,3.5,.46,.24,Y,e,.07)
-  elif k=='sad':tube([(s*.5-.2,Y,3.55-s*.1),(s*.5+.2,Y,3.55+s*.1*-1+.0)],.07,e)
-  else:cube((s*.5,Y,3.58),(.32,.05,.42),e,b=.07)
- if k=='yay':arc(0,3.2,.5,.16,Y,e,.05,-1)
- elif k=='sad':arc(0,3.08,.5,.12,Y,e,.05,1)
- else:tube([(-.24,Y,3.14),(.24,Y,3.14)],.05,e)
+  for j in range(3):h={'yay':.75-.16*j,'sad':.1}.get(k,.24+.12*((j+1)%3));cube((s*(.17+j*.3),Y,3.48),(.19,.05,h),e,b=.03)
  for s in(-1,1):cyl((s*1.22,0,3.45),.34,.2,o,(0,math.pi/2,0),b=.05)
  cyl((.6,0,4.55),.05,.6,g);sph((.6,0,4.95),.17,mat('lmp','#ff4a10',.2,emit=2.5));cube((-.35,0,4.36),(.9,.7,.12),o,b=.04)
  for i in range(5):cube((-.8+i*.4,-.74,.92),(.16,.05,.22),d if i%2 else mat('yl','#ffc020',.3),(0,.5,0),b=0)
@@ -124,12 +94,7 @@ def moss(k):
   a=random.uniform(-3.6,.45);sph((math.cos(a)*1.42,math.sin(a)*1.3,2.12+math.cos(a*3)*.08+random.uniform(-.13,.13)),random.uniform(.1,.17),g,seg=10)
  tube([(-.55,-.1,5.4),(.5,-.3,5.0)],.045,mat('stick','#7a4a28',.6));sph((-.6,-.1,5.42),.12,P('#ff5a6a'))
  y=-1.2
- if k=='sad':face((0,y,3.25),1.0,k,gap=.38)
- else:
-  for s in(-1,1):arc(s*.38,3.32,.34,.14,y-.02,ink(),.055,1 if k=='yay' else -1)
-  if k=='yay':face((0,y,3.28),1.0,'yay',gap=9)
-  else:arc(0,2.86,.5,.12,y-.02,ink(),.05,-1)
- for s in(-1,1):tor((s*.38,y-.08,3.3),.31,.035,GO(),(math.pi/2,0,0));sph((s*.72,y+.12,2.98),.17,P('#ffb0a8',.6),(1.2,.3,.7))
+ for s in(-1,1):tor((s*.38,y-.08,3.3),.31,.035,GO(),(math.pi/2,0,0))
  tube([(-.08,y-.12,3.34),(.08,y-.12,3.34)],.035,GO())
  z=2.35 if k=='yay' else 1.35;p=(1.0,-1.55,z);lathe([(0,0),(.22,.02),(.4,.25),(.44,.5),(.4,.5),(.34,.25),(0,.1)],P('#e8f4f0',.12),p=p);cyl((1.0,-1.55,z+.42),.38,.03,P('#8aba3a'),b=0);sph((1.0,-1.35,z+.05),.26,st);sph((-1.05,-1.2,1.35),.3,st)
  for i in(-1,1):tube([(1+i*.12,-1.55,z+.6),(.92+i*.12,-1.55,z+.85),(1.08+i*.12,-1.55,z+1.1)],.035,mat('stm','#ffffff',1,alpha=.5,emit=.5),radii=[1,1.2,.1])
@@ -143,7 +108,7 @@ def gil(k):
  m=fishy('#ff8a1e','#ffd87a','#e8480a',(1.05,.8,1),k);f=P('#ff5a14');fin3(f,[(-.7,0),(-.5,.9),(.3,1.1),(.8,.5),(.6,0)],(0,.1,3.95));fin3(f,[(0,0),(.7,.75),(1.1,.6),(.8,0),(1.1,-.6),(.7,-.75)],(1.45,.1,2.6))
  for s in(-1,1):fin3(f,[(0,0),(.7,.25),(.6,-.4),(.1,-.35)],(.15 if s>0 else -1.55,-.9,2.0),.2)
  for i in range(3):tube([(.55+i*.28,-1.22+.12*i,1.8),(.72+i*.28,-1.25+.16*i,2.6),(.55+i*.28,-1.2+.14*i,3.35)],.045,W())
- face((-.35,-1.32,2.85),1.35,k,gap=.38,brow=.1 if not k else None);bow=P('#1e78d8');shape([(-.42,.22),(-.42,-.22),(0,0),(.42,-.22),(.42,.22),(0,0)],.1,bow,(-.35,-1.15,1.5),b=.04)
+ face((-.35,-1.32,2.85),1.35,k,gap=.38,brow=.1 if not k else None);bow=P('#1e78d8');shape([(-.42,.22),(-.42,-.22),(0,0),(.42,-.22),(.42,.22),(0,0)],.1,bow,(-.35,-1.15,1.5),b=.04);[tor((-.35+d*.46,-1.3,2.95),.4,.09,P('#22c1f0'),(math.pi/2,0,d*.25)) or sph((-.35+d*.46,-1.3,2.95),.38,mat('gog','#d8f8ff',.03,coat=1,metal=.55),(1,.16,1),rot=(0,0,d*.25)) for d in(-1,1)]
 @cast
 def bubba(k):
  m=fishy('#58b81e','#c8f070','#2f7a10',(1.28,.95,1.2),k);b=P('#e8f8b8',.3);sph((-.1,-.55,1.95),1.2,b,(1.1,.8,.95));random.seed(2)
@@ -153,16 +118,12 @@ def bubba(k):
   cyl((x,y,z),.09,.34,P('#3f8a14'),(0,math.atan2(x,z-2.6),0),r2=.0,b=0)
  for s in(-1,1):fin3(P('#3f9a14'),[(0,0),(s*.7,.4),(s*.85,-.25),(s*.2,-.4)],(s*1.75,-.3,2.4))
  face((-.1,-1.5,3.05),1.45,k,gap=.48,er=.19,mw=.7)
- for s in(-1,1):sph((s*1.0-.1,-1.3,2.45),.24,P('#ffa8b0'),(1.2,.4,.7))
  lathe([(.72,4.3),(.75,4.6),(.55,4.95),(0,5.05)],P('#e8c878',.7));tor((0,0,4.35),.95,.14,P('#e8c878',.7),sc=(1,1,.5));tor((0,0,4.5),.76,.07,P('#e83a2c'))
 @cast
 def doug(k):
  m=fishy('#8a4ae0','#d8a8ff','#4a1a9c',(1.15,.85,.92),k);f=P('#ff4a9c');fin3(f,[(-.9,0),(-.7,.6),(-.35,.3),(0,.9),(.35,.35),(.75,.7),(.8,0)],(.1,.1,3.8));fin3(f,[(0,0),(.9,.95),(.7,.2),(1.2,0),(.7,-.2),(.9,-.95)],(1.5,.1,2.6))
  for s in(-1,1):fin3(f,[(0,0),(.7,.25),(.6,-.4),(.1,-.35)],(.15 if s>0 else -1.6,-.95,1.9),.2)
- if k:face((-.3,-1.36,2.85),1.4,k,gap=.4)
- else:
-  face((-.3,-1.36,2.85),1.4,'',gap=.4,brow=-.14,lid='#6a2ac0',mouth=False);tube([(-.8,-1.4,2.2),(-.4,-1.5,2.02),(.05,-1.46,2.1),(.35,-1.3,2.45)],.07,ink())
-  for x in(-.35,-.05):shape([(-.09,0),(.09,0),(0,-.2)],.03,W(),(x,-1.5,2.08),b=.01)
+ tor((-.95,-1.3,2.95),.36,.06,GO(),(math.pi/2,0,-.3));sph((-.95,-1.3,2.95),.33,mat('mono','#dff8ff',.03,coat=1,metal=.6),(1,.12,1),rot=(0,0,-.3));tube([(-.6,-1.35,2.85),(-.35,-1.45,2.2),(-.1,-1.35,1.75)],.025,GO())
  H['h-tophat']()
  for o in list(bpy.context.scene.objects)[-3:]:o.location.z-=(T-3.95);o.location.x-=.2
 @cast
@@ -189,14 +150,13 @@ def teh(k):
  for i,(c,x,z,r) in enumerate((('T',-1.25,1.35,.12),('E',1.2,1.15,-.16),('H',0,2.9,.06))):
   cube((x,0,z),(2.1,1.3,2.1),mat('tl'+c,cs[i],.18,coat=1),(0,r,0),b=.25)
   if i<2:text(c,1.7,W(),(x,-.68,z),(math.pi/2,r,0),depth=.06,b=.03)
- face((0,-.72,3.05),1.45,k,gap=.4,iris='#0a7a70');k0=mat('ph','#16202c',.4,coat=.5);shape([(-1.9,0),(-1.2,.35),(-.7,1.15),(0,1.35),(.7,1.15),(1.2,.35),(1.9,0),(0,-.12)],.5,k0,(0,-.1,4.05),b=.1,bez=True);text('?!',.62,W(),(0,-.5,4.6),depth=.03);sph((.72,-.92,3.02),.01,k0)
+ face((0,-.72,3.05),1.45,k,gap=.4,iris='#0a7a70');k0=mat('ph','#16202c',.4,coat=.5);shape([(-1.9,0),(-1.2,.35),(-.7,1.15),(0,1.35),(.7,1.15),(1.2,.35),(1.9,0),(0,-.12)],.5,k0,(0,-.1,4.05),b=.1,bez=True);text('H',1.7,W(),(0,-.68,2.9),(math.pi/2,.06,0),depth=.06,b=.03);text('?!',.62,W(),(0,-.5,4.6),depth=.03);sph((.72,-.92,3.02),.01,k0)
 @cast
 def auto(k):
  b=mat('ac','#4a2a9c',.2,coat=1);ramp(b,[(0,'#2a1068'),(1,'#8a5af0')],lo=.6,hi=4.6);cube((0,0,2.75),(4.3,1.3,3.2),b,b=.35);cube((0,-.64,2.8),(3.6,.12,2.5),mat('scn','#160a38',.06,coat=1),b=.14);e=mat('ae','#ffffff',.2,emit=2.2);r=mat('ar','#ff3a4a',.2,emit=4,emitcol='#ff2030')
  for s in(-1,1):
-  if k=='sad':tube([(s*.75-.3,-.75,3.05),(s*.75+.3,-.75,3.05)],.08,e)
-  else:cube((s*.75,-.74,3.15),(.62,.06,.5),e,(0,s*.32,0),b=.1);cube((s*.68,-.79,3.1),(.2,.05,.24),mat('scn','#160a38',.06,coat=1),b=.04)
- tube([(-1.3+i*.13,-.76,2.15+.11*math.sin(i*1.6)*(1 if k!='sad' else .3)) for i in range(21)],.055,r);text('fixed it',.36,e,(.95,-.74,3.72),depth=.01,b=0)
+  if s<0:text({'yay':'yes','sad':'...'}.get(k,'teh'),1.5,e,(0,-.74,3.0),depth=.02,b=.01)
+ tube([(-1.3+i*.13,-.76,2.15+.11*math.sin(i*1.6)*(1 if k!='sad' else .3)) for i in range(21)],.055,r)
  for s in(-1,1):tube([(s*1.1,0,1.2),(s*1.4,0,.7),(s*1.9,0,.15)],.17,K());tube([(s*2.1,0,3.2),(s*2.5,-.2,2.6),(s*2.45,-.5,2.0 if k!='yay' else 4)],.15,b);sph((s*2.45,-.5,2.0 if k!='yay' else 4),.24,r)
  tube([(1,0,4.3),(1.2,0,4.9)],.05,K());sph((1.2,0,5.0),.17,r);tube([(-1,0,4.3),(-1.2,0,4.9)],.05,K());sph((-1.2,0,5.0),.17,r)
 def go(n,k):

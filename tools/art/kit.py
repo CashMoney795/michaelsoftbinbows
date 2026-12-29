@@ -9,6 +9,7 @@ def reset():
  except Exception as e:print('denoise',e)
  c.max_bounces=10;c.transparent_max_bounces=12;c.transmission_bounces=8;c.glossy_bounces=4;c.diffuse_bounces=3;c.caustics_reflective=False;c.caustics_refractive=False;c.sample_clamp_indirect=6
  S.view_settings.view_transform='Standard';S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA';S.render.threads_mode='AUTO';_m.clear();return S
+CALM=[]
 _m={}
 def mat(name,col='#ffffff',rough=.25,metal=0,trans=0,ior=1.45,coat=0,emit=0,emitcol=None,sss=0,alpha=1,ssscol=None,spec=.5,irid=0):
  k=(name,col,rough,metal,trans,coat,emit,sss,alpha)
@@ -117,10 +118,11 @@ def cam(p,to,lens=50,ortho=None,clip=500):
  o=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(o);o.location=p;o.rotation_euler=(Vector(to)-Vector(p)).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=o;return o
 def render(name,w,h,spp=48,clear=True,q=88,keep=False):
  from PIL import Image
- s=bpy.context.scene;s.render.resolution_x=w;s.render.resolution_y=h;s.render.resolution_percentage=100;s.cycles.samples=spp;s.render.film_transparent=clear;f=f'raw/{name}.png';s.render.filepath=f;t=time.time();bpy.ops.render.render(write_still=True)
+ s=bpy.context.scene;s.render.resolution_x=w;s.render.resolution_y=h;s.render.resolution_percentage=100;s.cycles.samples=spp;s.render.film_transparent=clear;f=f'/tmp/art/raw/{name}.png';s.render.filepath=f;t=time.time();bpy.ops.render.render(write_still=True)
  im=Image.open(f)
+ if clear and CALM:im=CALM[0](im.convert('RGBA'))
  if not clear:im=im.convert('RGB')
- os.makedirs('out',exist_ok=True);o=f'out/{name}.webp';im.save(o,'WEBP',quality=q,method=6,alpha_quality=90);print(name,f'{time.time()-t:.1f}s',os.path.getsize(o)//1024,'KB',flush=True)
+ os.makedirs('/tmp/art/out',exist_ok=True);o=f'/tmp/art/out/{name}.webp';im.save(o,'WEBP',quality=q,method=6,alpha_quality=90);print(name,f'{time.time()-t:.1f}s',os.path.getsize(o)//1024,'KB',flush=True)
 def studio(k=1):
  """soft daylight box with window-shaped reflections, the Aero product shot look"""
  world('#dff3ff','#ffffff','#cfe6f2',.55,low='#7fb0c8')

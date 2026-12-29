@@ -33,12 +33,15 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 
 ## Look
 Everything you see is a 3D render, not drawn shapes. The Blender scripts are in `tools/art/` (`pip install bpy pillow`, Python 3.13) and the results live in `public/art/`:
-`b` buddy parts and characters, `c` chess pieces, `d` game worlds, `i` lobby islands, `k` Plinkadilly, `m` Blob Mob, `p` pedestals, `r` Reel Cousins, `s` lobby themes (plus `-s` thumbnails for the shop), `u` icons and drifting things.
-- Buddy parts share one camera and frame (viewBox -10 -30 120 140), with the body cut out behind them, so layers line up in any order. Faces stay as SVG so they can blink.
-- Render something new in the same materials instead of drawing it by hand. If a picture changes but keeps its name, raise `V` in `buddy.js` and the `?1` in `index.html` and `look.css`, because pictures are cached for a week.
-- Each game owns a flavour of the era: Reel Cousins is an aquarium lounge, Spellbrawl is a Frutiger Metro poster, Ballpark is DORFic white and orange, Plinkadilly is pure sunshine, Deep Cuts is Dark Aero, Blob Mob is candy plastic, Bluffoon is a velvet theatre, Check, Please is Technozen. Their materials and type are the `.g-*` rules in `public/look.css`, which loads after `style.css`.
-- `air.js` draws the drifting things behind the page on one canvas at half speed. Never put a CSS filter on a canvas that redraws.
-- Buddies animate only where they are large, never in chat. Respect reduced motion, and the `lite` class the page adds on slow computers.
+`b` buddy parts and characters, `c` chess pieces, `d` game worlds, `i` islands on the game menus, `k` Plinkadilly, `m` Blob Mob, `p` pedestals, `r` Reel Cousins, `s` lobby themes (plus `-s` thumbnails), `u` icons, `w` stage scenery and the lobby deck. A name ending `-a` is the animated version of the same picture.
+- **Nobody has a face.** Not buddies, rivals, suns, blobs or chess pieces. Mood is shown by how they stand and move. The `face` slot is eyewear; its item ids are old and must stay.
+- Buddies: `b/t-<finish>` is the body, `b/o-<finish>` the head, `b/t-<finish>-yay` arms up. They share one frame (viewBox -10 -30 120 140) with cut-outs, so layers line up. Eyewear and hats move with the head. Wings, cape and jetpack sit behind.
+- `buddy(p, mood, 'class="bod"')` gives the big moving version. Without `bod` (chat, small lists) it uses stills. Animated pieces are listed in `MOVING` in `catalog.js`.
+- Cosmetics: rank comes from the price (`CATALOG.rank`). `SETS` are outfits; owning all of one earns its title. Nothing is ever limited in time or random: a price is always shown before buying.
+- CSS order: `style.css` (base), `look.css` (materials per game), `aero.css` (layout and the current look). Leaf corners (`--leaf`) are the signature shape: two soft corners, two crisp ones. Type is Hind, plus one display face per game (`--gf`).
+- Playing hides the dock and folds chat behind a button. `stage.js` holds the moving scenery for each game (`SETS`) and `Stage.fly`, `Stage.hit`, `Stage.shake`, which games reach as `api.stage`. You stand on the left, your rival or helper on the right; both hide below 1081px.
+- Render something new in the same materials instead of drawing it by hand. If a picture changes but keeps its name, raise `V` in `buddy.js` and the `?2` in `index.html` and `look.css`, because pictures are cached for a week.
+- `air.js` draws the drifting things on one canvas at half speed. Never put a CSS filter on a canvas that redraws. Scenery only animates `transform` and `opacity`. Respect reduced motion, and the `lite` class the page adds on slow computers.
 - Check at 1360px, 700px and 375px wide.
 
 ## The rivals
