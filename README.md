@@ -42,10 +42,13 @@ Password resets and email confirmation need a Resend account and a domain name y
 | File | What it does |
 | --- | --- |
 | `server/index.js` | Accounts, the shop, results, moderation |
-| `server/live.js` | Chat, matchmaking, and the referee for live chess, Spellbrawl and Blob Mob |
+| `server/live.js` | Chat, matchmaking, and challenges, spectating, and the referee for live matches |
 | `server/filter.js` | The chat filter |
 | `public/catalog.js` | Every item, price and title. Add one here and it appears in the shop. |
-| `public/hub.js` | Plaza, shop, buddy page, chat, moderator desk |
+| `public/buddy.js` | Drawing buddies: every color, face, hat and prop |
+| `public/music.js` | The lobby music |
+| `public/ballpark-data.js`, `public/deep-data.js` | Questions and answers |
+| `public/hub.js` | Plaza, daily goals, shop, buddy page, chat, moderator desk |
 | `public/<game>.js` | One file per game |
 
 Run the tests with `npm test`. A backup of the database is saved in `/data/backups` each day and kept for a week. The chess rules come from chess.js (BSD license, included in the file).
