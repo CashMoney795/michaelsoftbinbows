@@ -79,7 +79,7 @@ h1,h2,h3,.logo,.num{font-family:var(--round)}
 #toast{border-radius:12px}
 
 /* ---------- Inside a game: the whole window becomes that world ---------- */
-#play{--gf:var(--round);--hi:#0a94d6;overflow:visible}
+body{--gf:var(--round)}#play{overflow:visible}
 #play>header{padding:4px 6px 8px;gap:10px;flex-wrap:nowrap;align-items:flex-end}
 #play .tt{color:#fff;text-shadow:0 2px 4px #000a,0 0 16px #0008;line-height:1.1}#play .tt h1{font-family:var(--gf);color:#fff;font-size:27px;font-weight:400}#play .tt span{font-size:14px}#play.g-reel .tt h1,#play.g-plink .tt h1{font-weight:800}
 #quip{display:flex;align-items:flex-end;flex:0 1 auto;order:2;margin-left:auto}#quip:empty{display:none}#quip svg{width:86px;flex:none;margin:-22px 0 -10px}#quip p{order:-1;align-self:center;max-width:330px;margin-right:4px;padding:8px 14px;border-radius:12px;background:#fff;font-size:15px;line-height:1.25;box-shadow:0 0 0 1px #0a2c4440,0 5px 14px #0005;opacity:0;transform:translateX(16px) scale(.94);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.6,1)}#quip p.on{opacity:1;transform:none}
@@ -150,3 +150,5 @@ h1,h2,h3,.logo,.num{font-family:var(--round)}
 @media(max-width:560px){.logo{font-size:0}#play{padding-top:4px}#quip p{right:auto;left:0;top:2px}#play>header{min-height:64px}}
 .gifts .three,.charms .three{margin:0 auto}.three .mode{display:flex;flex-direction:column;justify-content:flex-start}
 .g-bluff .bf .panel{padding:10px 18px}.g-bluff .panel h2{margin:0 0 2px}.g-bluff .offer .item.bd .pv,.g-bluff .offer .pv.num{height:92px}.g-bluff .offer .item.bd .pv svg{height:90px}.g-bluff .offer .item{padding:9px;gap:5px}
+#chat h2{white-space:nowrap}#chat header small{flex:0 1 auto}
+#plaza{overflow-x:clip}
