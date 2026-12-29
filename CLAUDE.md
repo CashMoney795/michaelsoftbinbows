@@ -15,6 +15,7 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 - Other players' names and messages are untrusted: escape them or use textContent.
 - No secrets in the repository. They live in Railway's Variables.
 
+- `/healthz` reports `storage`: it must say `permanent` on the live site. If it says `temporary`, accounts are lost at every restart, so fix that before merging anything.
 - Old saves go through `CATALOG.upgrade()`. A new equip slot needs a free default in `ON0` and an entry in `SLOTS`.
 - Daily goals and stamps never punish a missed day. Keep it that way.
 - Anything a spectator can see must not help a player (`view()` in `server/live.js`).

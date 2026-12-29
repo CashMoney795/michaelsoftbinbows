@@ -2,8 +2,12 @@
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
 const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),DEEP=require('../public/deep-data.js'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live');
 const TEST=!!process.env.SKY_TEST,DAY=864e5;
+// Accounts must live on a permanent disk. On Railway that means an attached volume, so use it wherever it was mounted,
+// and if there is none, say so and refuse new accounts instead of losing them at the next restart.
+function storage(env){const want=env.DATA_DIR||path.join(__dirname,'../data'),onRail=!!(env.RAILWAY_ENVIRONMENT_NAME||env.RAILWAY_ENVIRONMENT),vol=env.RAILWAY_VOLUME_MOUNT_PATH;if(!onRail)return{dir:want,safe:true};if(!vol)return{dir:want,safe:false};const a=path.resolve(want),v=path.resolve(vol);return{dir:a===v||a.startsWith(v+path.sep)?a:v,safe:true}}
 function create(opt={}){
-const D=openDb(opt.dir||process.env.DATA_DIR||path.join(__dirname,'../data')),PROD=process.env.NODE_ENV==='production';
+const ST=opt.dir?{dir:opt.dir,safe:opt.safe!==false}:storage(process.env);
+const D=openDb(ST.dir),PROD=process.env.NODE_ENV==='production';
 const site=()=>(process.env.PUBLIC_URL||'http://localhost:'+(process.env.PORT||3000)).replace(/\/$/,'');
 const err=(m,status=400)=>{throw Object.assign(new Error(m),{status,say:true})};
 const lim={// A whole school can share one address, so per-address limits are roomy and per-account limits are tight.
@@ -78,7 +82,7 @@ const MOD={
 
 /* ---------- account routes ---------- */
 const API={
- async signup(b,req,res){if(age(b.birthday)<13)err('Sorry, you cannot make an account.',403);const e=email(b.email),n=String(b.name||'').trim(),bad=F.name(n);if(bad)err(bad);goodPw(b.password);if(!lim.sign.hit(req.ip))err('Too many new accounts from here. Try again in an hour.',429);
+ async signup(b,req,res){if(!ST.safe)err('New accounts are paused while saving is being set up. You can still play as a guest.',503);if(age(b.birthday)<13)err('Sorry, you cannot make an account.',403);const e=email(b.email),n=String(b.name||'').trim(),bad=F.name(n);if(bad)err(bad);goodPw(b.password);if(!lim.sign.hit(req.ip))err('Too many new accounts from here. Try again in an hour.',429);
   if(D.get('SELECT 1 x FROM users WHERE name_key=?',n.toLowerCase()))err('That name is taken');if(D.get('SELECT 1 x FROM users WHERE email=?',e))err('That email already has an account. Sign in instead.');const pw=await A.hash(b.password),s=C.fresh(),id=A.id();if(['color-sky','color-lime'].includes(b.color))s.on.color=b.color;
   try{D.run('INSERT INTO users(id,email,name,name_key,pw,created,seen,state) VALUES(?,?,?,?,?,?,?,?)',id,e,n,n.toLowerCase(),pw,Date.now(),Date.now(),JSON.stringify(s))}catch{err('That name or email was just taken')}const u=user(id);login(res,u);sendVerify(u);return mine(u)},
  async login(b,req,res){const e=String(b.email||'').trim().toLowerCase().slice(0,200);if(!lim.loginIp.hit(req.ip)||!lim.login.hit('e'+e))err('Too many tries. Wait 15 minutes, or reset your password.',429);const r=D.get('SELECT id,pw,banned,reason FROM users WHERE email=? OR name_key=?',e,e);if(!await A.verify(String(b.password||'').slice(0,200),r?.pw))err('That email and password do not match',401);
@@ -108,7 +112,7 @@ const sameSite=req=>{const o=req.headers.origin;if(!o)return false;try{return ne
 const read=req=>new Promise((ok,no)=>{let n=0;const a=[];req.on('data',d=>{n+=d.length;if(n>16384){no(Object.assign(new Error('Too big'),{status:413}));req.destroy()}else a.push(d)});req.on('end',()=>{try{const j=JSON.parse(Buffer.concat(a).toString()||'{}');ok(j&&typeof j==='object'&&!Array.isArray(j)?j:{})}catch{no(Object.assign(new Error('Bad request'),{status:400}))}});req.on('error',no)});
 const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeader(k,HEAD[k]);if(PROD)res.setHeader('Strict-Transport-Security','max-age=31536000');const p=req.url.split('?')[0];
  const json=(s,o)=>{const b=JSON.stringify(o);res.writeHead(s,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(b)};
- try{if(p==='/healthz')return json(200,{ok:true});
+ try{if(p==='/healthz')return json(200,{ok:true,storage:ST.safe?'permanent':'temporary'});
   if(!p.startsWith('/api/')){if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Not allowed'});const f=files.get(p==='/'?'/index.html':files.has(p)?p:p+'.html');if(!f){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Nothing here. Try the lobby.')}
    res.setHeader('ETag',f.tag);res.setHeader('Cache-Control','no-cache');if(req.headers['if-none-match']===f.tag){res.writeHead(304);return res.end()}const z=/gzip/.test(req.headers['accept-encoding']||'')&&!/png/.test(f.type);res.writeHead(200,{'Content-Type':f.type,Vary:'Accept-Encoding',...(z?{'Content-Encoding':'gzip'}:{}),'Content-Length':(z?f.z:f.b).length});return res.end(req.method==='HEAD'?undefined:z?f.z:f.b)}
   if(req.method!=='POST')return json(405,{error:'Not allowed'});
@@ -125,6 +129,6 @@ const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeade
 server.headersTimeout=15000;server.requestTimeout=20000;
 const live=Live({server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha:A.sha});
 D.tidy();const tt=setInterval(()=>{try{D.tidy()}catch(e){console.error('tidy',e)}},6*36e5);tt.unref();
-return{server,D,live,stop:()=>new Promise(r=>{clearInterval(tt);live.stop();server.close(()=>{D.close();r()});server.closeAllConnections?.()})}}
-module.exports=create;
-if(require.main===module){const port=+process.env.PORT||3000,s=create();s.server.listen(port,'0.0.0.0',()=>{console.log(`Skylobby is up on port ${port}`);if(!mail.on())console.warn('No RESEND_API_KEY: password reset emails are off, and chat opens without a confirmed email.');if((process.env.ADMIN_KEY||'').length<12)console.warn('Set ADMIN_KEY (12+ characters) so you can become the admin.')});for(const k of['SIGTERM','SIGINT'])process.on(k,()=>s.stop().then(()=>process.exit(0)))}
+return{server,D,live,safe:ST.safe,stop:()=>new Promise(r=>{clearInterval(tt);live.stop();server.close(()=>{D.close();r()});server.closeAllConnections?.()})}}
+module.exports=create;create.storage=storage;
+if(require.main===module){const port=+process.env.PORT||3000,s=create();s.server.listen(port,'0.0.0.0',()=>{console.log(`Skylobby is up on port ${port}`);if(!s.safe)console.error('NO PERMANENT STORAGE. Attach a volume to this service in Railway with the mount path /data. New accounts are paused until then.');if(!mail.on())console.warn('No RESEND_API_KEY: password reset emails are off, and chat opens without a confirmed email.');if((process.env.ADMIN_KEY||'').length<12)console.warn('Set ADMIN_KEY (12+ characters) so you can become the admin.')});for(const k of['SIGTERM','SIGINT'])process.on(k,()=>s.stop().then(()=>process.exit(0)))}
