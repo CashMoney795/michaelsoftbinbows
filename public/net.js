@@ -15,14 +15,14 @@ N.connect=()=>{want=true;clearTimeout(timer);if(ws&&ws.readyState<2)return;ws=ne
  ws.onclose=e=>{N.online.clear();fire('link',false);if(!want||e.code===4001)return;timer=setTimeout(N.connect,Math.min(20000,800*2**tries++)+Math.random()*600)}};
 N.disconnect=()=>{want=false;clearTimeout(timer);M=null;finding=null;ws?.close();N.live=false;N.me=null;N.players.clear();N.online.clear()};
 function hear(m){switch(m.t){
- case'hello':N.players=new Map(m.players.map(p=>[p.uid,p]));N.online=new Set(m.online);N.open=m.open;N.war=m.war;N.lives=m.lives||[];N.reports=m.reports;fire('hello',m);break;
+ case'hello':N.players=new Map(m.players.map(p=>[p.uid,p]));N.online=new Set(m.online);N.open=m.open;N.war=m.war;N.lives=m.lives||[];N.rate=m.rate||1;N.reports=m.reports;fire('hello',m);break;
  case'in':N.players.set(m.p.uid,m.p);N.online.add(m.p.uid);fire('players');break;
  case'out':N.online.delete(m.uid);fire('players');break;case'gone':N.players.delete(m.uid);N.online.delete(m.uid);fire('players');break;
  case'player':N.players.set(m.p.uid,m.p);fire('players');break;
  case'chat':N.players.set(m.m.by.uid,m.m.by);fire('chat',m.m);break;case'del':fire('del',m.id);break;case'note':fire('note',m.x);break;
  case'open':N.open=m.open;fire('open');break;case'big':fire('big',m);break;case'party':fire('party',m.by);break;case'war':N.war=m.war;fire('war');break;
  case'reports':N.reports=m.n;fire('reports');break;case'me':N.refresh();break;case'kicked':want=false;fire('signedOut');break;
- case'lives':N.lives=m.list;fire('lives');break;case'emote':fire('emote',m);break;case'invite':fire('invite',m);break;case'uninvite':fire('uninvite',m.id);break;
+ case'rate':N.rate=m.rate;fire('rate');break;case'cleared':fire('cleared');break;case'lives':N.lives=m.list;fire('lives');break;case'emote':fire('emote',m);break;case'invite':fire('invite',m);break;case'uninvite':fire('uninvite',m.id);break;
  case'noinvite':{const f=finding;if(f?.how){finding=null;f.no?.(m.x)}else fire('note',m.x);break}
  case'watching':case'view':case'watchend':fire('watch',m);break;
  case'waiting':finding?.waiting?.(m);break;

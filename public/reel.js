@@ -43,5 +43,6 @@ start(el,mode,api){
   who=(who+1)%ps.length;pot=[];mul=1;big=null;phase='start';msg=ps[who].you?'Your turn.':`${ps[who].name} is up.`;render();if(!ps[who].you)ai()}
  async function ai(){const p=ps[who];await wait(900);let first=true;while(alive){if(!await roll(first&&Math.random()<p.dare)||!alive)return;first=false;await wait(850);if(!alive)return;if(phase==='take'){const o=table.map((c,i)=>[fits(c,dice)?c.p+(c.u?1:0):-1,i]).sort((a,b)=>b[0]-a[0]);take(o[0][1]);await wait(850);if(!alive)return}if(worth()>=p.at||pts(p)+worth()>=goal)return bank()}}
  el.onclick=e=>{const b=e.target.closest('button');if(!b||!ps[who].you||b.disabled)return;if(b.dataset.c)take(+b.dataset.c);else if(b.dataset.a==='roll')roll(false);else if(b.dataset.a==='dare')roll(true);else if(b.dataset.a==='bank')bank()};
+ api.tools?.({'+5 points':()=>{ps[0].extra+=5;render()},'+1 umbrella':()=>{ps[0].brolly++;render()}});
  render();return()=>{alive=false}}});
 }

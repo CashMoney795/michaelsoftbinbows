@@ -52,6 +52,7 @@ start(el,mode,api,ch,M){const vs=mode!=='pve',foe=M?M.opp:vs?api.bot():null,A=ne
  const K={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'cw',x:'cw',z:'ccw',' ':'d'};
  const kd=e=>{if(/INPUT/.test(e.target.tagName)||over)return;if(e.key==='ArrowDown'){A.soft=true;e.preventDefault()}const k=K[e.key.length===1?e.key.toLowerCase():e.key];if(k){e.preventDefault();if(act[k]())api.sfx('tap')}},ku=e=>{if(e.key==='ArrowDown')A.soft=false};
  addEventListener('keydown',kd);addEventListener('keyup',ku);let rep=0;const pad=el.querySelector('.pad');pad.onpointerdown=e=>{const b=e.target.closest('button');if(!b||over)return;e.preventDefault();const f=act[b.dataset.b];f();clearInterval(rep);if('lr'.includes(b.dataset.b)){let w=0;rep=setInterval(()=>++w>2&&f(),75)}};pad.onpointerup=pad.onpointerleave=pad.onpointercancel=()=>clearInterval(rep);
+ api.tools?.({'+1,000 points':()=>A.score+=1000,'Junk on me':()=>A.pend+=12,...(R&&!M?{'Junk on them':()=>R.pend+=12}:{}),'Clear my board':()=>A.g=empty()});
  document.activeElement?.blur?.();requestAnimationFrame(loop);return()=>{alive=false;clearInterval(rep);removeEventListener('keydown',kd);removeEventListener('keyup',ku)}}});
 window.BLOB_TEST={P,plan};
 }

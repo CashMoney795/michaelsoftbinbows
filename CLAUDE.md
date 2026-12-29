@@ -20,6 +20,12 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 - Daily goals and stamps never punish a missed day. Keep it that way.
 - Anything a spectator can see must not help a player (`view()` in `server/live.js`).
 
+## Developer tools
+- `server/dev.js` (admin only, `/api/dev/*`) and `public/dev.js` (downloaded only by the admin). Hiding a button is never the protection: the server checks the role.
+- A new game should offer cheats with `api.tools?.({'Button name':fn})`, and a brain in `testbot()` in `server/live.js` if it has live play.
+- Cheated wins must not touch the faction war, puzzle boards or the match history.
+- Site settings (Dew multiplier, daily cap, starting Dew, invite code) live in the `cfg` setting. Read them with `dev.cfg()`.
+
 ## Look
 Themes swap the CSS variables at the top of `public/style.css`; theme-only scenery in `index.html` uses the `t-reef`, `t-snow`, `t-metro` and `t-space` classes. Buddies animate only where they are large (`.res`, `.mirror`, `.item`, `.vs`), never in chat. Respect reduced motion, and the `lite` class the page adds on slow computers.
 

@@ -1,6 +1,6 @@
 // Skylobby server: pages, accounts, the economy, moderation. Live chat and matches are in live.js.
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
-const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),DEEP=require('../public/deep-data.js'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live');
+const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),DEEP=require('../public/deep-data.js'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live'),Dev=require('./dev');
 const TEST=!!process.env.SKY_TEST,DAY=864e5;
 // Accounts must live on a permanent disk. On Railway that means an attached volume, so use it wherever it was mounted,
 // and if there is none, say so and refuse new accounts instead of losing them at the next restart.
@@ -11,9 +11,11 @@ const D=openDb(ST.dir),PROD=process.env.NODE_ENV==='production';
 const site=()=>(process.env.PUBLIC_URL||'http://localhost:'+(process.env.PORT||3000)).replace(/\/$/,'');
 const err=(m,status=400)=>{throw Object.assign(new Error(m),{status,say:true})};
 const lim={// A whole school can share one address, so per-address limits are roomy and per-account limits are tight.
-ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new A.Limit(TEST?1e6:150,9e5),login:new A.Limit(TEST?50:12,9e5),forgotIp:new A.Limit(30,36e5),mail:new A.Limit(5,36e5),op:new A.Limit(TEST?1e6:120,6e4),key:new A.Limit(5,36e5),report:new A.Limit(12,36e5)};
+ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new A.Limit(TEST?1e6:150,9e5),login:new A.Limit(TEST?50:12,9e5),forgotIp:new A.Limit(30,36e5),mail:new A.Limit(5,36e5),op:new A.Limit(TEST?1e6:120,6e4),key:new A.Limit(5,36e5),report:new A.Limit(12,36e5),code:new A.Limit(TEST?1e6:120,6e5),oops:new A.Limit(20,6e5)};
 
 /* ---------- people ---------- */
+// The developer's sparring partner: a real row, permanently banned so nobody can ever sign in as it.
+if(!D.get("SELECT 1 x FROM users WHERE id='testbot'")){const s=C.fresh();s.on={...s.on,color:'color-chrome',face:'face-visor',hat:'hat-headset'};s.own.push('color-chrome','face-visor','hat-headset');D.run("INSERT OR IGNORE INTO users(id,email,name,name_key,pw,created,banned,state) VALUES('testbot','testbot@invalid','Test_Bot','test_bot','s1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',?,?,?)",Date.now(),4e12,JSON.stringify(s))}
 const user=id=>{const u=D.get('SELECT * FROM users WHERE id=?',id);if(u){u.state=C.upgrade(JSON.parse(u.state));u.blocks=JSON.parse(u.blocks)}return u};
 const put=u=>{for(const i of C.earned(u.state))u.state.own.push(i.id);D.run('UPDATE users SET state=?,blocks=?,pts=? WHERE id=?',JSON.stringify(u.state),JSON.stringify(u.blocks),C.standing(u.state),u.id)};
 const pub=u=>({uid:u.id,name:u.name,look:C.lookOf(u.state.on),title:u.state.on.title,fx:u.state.on.name,bubble:u.state.on.bubble,move:C.item(u.state.on.move).key,ped:C.item(u.state.on.ped).key,pts:C.standing(u.state),wins:C.totalWins(u.state),faction:u.state.faction,role:u.role});
@@ -35,9 +37,9 @@ const age=b=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(b||'');if(!m)err('Enter you
 
 /* ---------- games: the server decides what a result is worth ---------- */
 const GAMES={reel:[100,40],spell:[125,20],park:[95,10],plink:[130,20],deep:[105,14],blob:[95,40],bluff:[115,45],chess:[165,20]}; // [most Dew, fewest seconds for a win]
-const FLAG={plink:'suns',park:'park',deep:'deep',blob:'blob',bluff:'bluff',chess:'chess'},DAILY=1500;
+const FLAG={plink:'suns',park:'park',deep:'deep',blob:'blob',bluff:'bluff',chess:'chess'};
 const tickets=new Map;setInterval(()=>{const t=Date.now()-6*36e5;for(const[k,v]of tickets)if(v.at<t)tickets.delete(k)},6e5).unref();
-const pay=(u,n)=>{const d=new Date().toISOString().slice(0,10),s=u.state;if(s.day.d!==d)s.day={d,dew:0};n=Math.max(0,Math.min(n,DAILY-s.day.dew));s.day.dew+=n;s.dew+=n;return n};
+const pay=(u,n)=>{const d=new Date().toISOString().slice(0,10),s=u.state;if(s.day.d!==d)s.day={d,dew:0};n=Math.max(0,Math.min(Math.round(n*dev.cfg().rate),dev.cfg().cap-s.day.dew));s.day.dew+=n;s.dew+=n;return n};
 const today=()=>new Date().toISOString().slice(0,10);
 // Every finished game counts toward the day's goals and stamp. Goals pay by themselves; missing a day never costs anything.
 function progress(u,{game,won,dew=0,live,puzzle}){const s=u.state,d=today(),done=[];if(s.daily.d!==d)s.daily={d,n:{},kinds:[],got:[]};const n=s.daily.n,add=(k,v=1)=>n[k]=(n[k]||0)+v;add('play');add('g:'+game);if(won)add('win');if(live)add('live');if(puzzle)add('puzzle');if(dew>0)add('dew',dew);s.daily.kinds=[...new Set([...(s.daily.kinds||[]),game])];n.kinds=s.daily.kinds.length;
@@ -56,10 +58,10 @@ const OPS={
  treat(u){if(u.state.dew<C.TREAT)err('Not enough Dew');u.state.dew-=C.TREAT;u.state.given+=30;return()=>live.all({t:'party',by:pub(u)})},
  shout(u,a){const no=canTalk(u);if(no)err(no);if(D.setting('chat')==='closed')err('Chat is closed right now');if(u.state.dew<C.SHOUT)err('Not enough Dew');const r=F.check(a.text);if(!r.ok)err(r.why||'Write something first');const text=[...r.text].slice(0,60).join('');u.state.dew-=C.SHOUT;u.state.given+=10;const m=live.store(u,text);return()=>{live.all({t:'big',by:pub(u),x:text},u.id);live.chat(m)}},
  play(u,a){if(!GAMES[a.game])err('No such game');for(const[k,v]of tickets)if(v.uid===u.id)tickets.delete(k);const k=A.id();tickets.set(k,{uid:u.id,game:a.game,mode:String(a.mode||''),ch:String(a.ch||''),at:Date.now()});return{ticket:k}},
- result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const[max,min]=GAMES[k.game],sec=TEST?1e9:(Date.now()-k.at)/1000,s=u.state,won=!!a.won&&sec>=min;
+ result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const[max,min]=GAMES[k.game],sec=TEST||u.role==='admin'?1e9:(Date.now()-k.at)/1000,s=u.state,won=!!a.won&&sec>=min;
   s.plays[k.game]=(s.plays[k.game]||0)+1;let n=Math.round(Math.max(0,Math.min(+a.dew||0,won?max:40)));if(sec<8)n=0;if(won){s.wins[k.game]=(s.wins[k.game]||0)+1;
    if(k.game==='spell'&&k.mode==='pve'){if(C.FACTIONS.includes(k.ch))s.flags['f_'+k.ch]=true;else if(k.ch==='auto'&&C.FACTIONS.every(f=>s.flags['f_'+f]))s.flags.boss=true}
-   if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;addWar(k.ch,1)}
+   if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;if(!(a.dev&&u.role==='admin'))addWar(k.ch,1)}
    const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||k.ch==='hard')&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
   const got=pay(u,n);return{got,done:sec>=8?progress(u,{game:k.game,won,dew:got}):[]}},
  faction(u,a){if(!C.FACTIONS.includes(a.id))err('No such faction');u.state.faction=a.id},
@@ -71,7 +73,7 @@ const OPS={
 const RANK={player:0,mod:1,admin:2},log=(m,action,t,note='')=>D.run('INSERT INTO modlog(at,mod,action,target,note) VALUES(?,?,?,?,?)',Date.now(),m,action,t,note);
 const above=(m,t)=>{const u=user(t);if(!u)err('No such player');if(RANK[u.role]>=RANK[m.role])err('You can only do that to people below your role',403);return u};
 const MOD={
- list(m){return{chat:D.setting('chat','open'),reports:D.all(`SELECT r.msg,r.target,r.text,MIN(r.at) at,COUNT(*) n,GROUP_CONCAT(DISTINCT r.reason) reasons,MIN(r.id) id,u.name,u.muted,u.banned FROM reports r JOIN users u ON u.id=r.target WHERE r.open=1 GROUP BY COALESCE(r.msg,-r.id) ORDER BY n DESC,at LIMIT 100`).map(r=>({...r,context:r.msg?D.all('SELECT m.id,m.text,u.name FROM messages m JOIN users u ON u.id=m.uid WHERE m.id BETWEEN ? AND ? ORDER BY m.id',r.msg-4,r.msg+3):[]})),log:D.all('SELECT at,mod,action,target,note FROM modlog ORDER BY id DESC LIMIT 60'),out:D.all('SELECT id uid,name,role,muted,banned,reason FROM users WHERE muted>? OR banned>? ORDER BY name LIMIT 200',Date.now(),Date.now()),staff:D.all("SELECT id uid,name,role FROM users WHERE role<>'player' ORDER BY role,name")}},
+ list(m){return{chat:D.setting('chat','open'),reports:D.all(`SELECT r.msg,r.target,r.text,MIN(r.at) at,COUNT(*) n,GROUP_CONCAT(DISTINCT r.reason) reasons,MIN(r.id) id,u.name,u.muted,u.banned FROM reports r JOIN users u ON u.id=r.target WHERE r.open=1 GROUP BY COALESCE(r.msg,-r.id) ORDER BY n DESC,at LIMIT 100`).map(r=>({...r,context:r.msg?D.all('SELECT m.id,m.text,u.name FROM messages m JOIN users u ON u.id=m.uid WHERE m.id BETWEEN ? AND ? ORDER BY m.id',r.msg-4,r.msg+3):[]})),log:D.all('SELECT at,mod,action,target,note FROM modlog ORDER BY id DESC LIMIT 60'),out:D.all("SELECT id uid,name,role,muted,banned,reason FROM users WHERE id<>'testbot' AND (muted>? OR banned>?) ORDER BY name LIMIT 200",Date.now(),Date.now()),staff:D.all("SELECT id uid,name,role FROM users WHERE role<>'player' ORDER BY role,name")}},
  find(m,a){return{people:D.all('SELECT id uid,name,role,muted,banned,created,pts FROM users WHERE name_key LIKE ? ESCAPE ? ORDER BY name LIMIT 20',String(a.q||'').toLowerCase().replace(/[%_\\]/g,'\\$&')+'%','\\')}},
  dismiss(m,a){const r=D.get('SELECT * FROM reports WHERE id=?',+a.id||0);if(!r)err('No such report');if(r.msg){D.run('UPDATE reports SET open=0 WHERE msg=?',r.msg);D.run('UPDATE messages SET hidden=0 WHERE id=?',r.msg)}else D.run('UPDATE reports SET open=0 WHERE id=?',r.id);log(m.name,'dismissed a report on',user(r.target)?.name||'')},
  remove(m,a){const x=D.get('SELECT * FROM messages WHERE id=?',+a.msg||0);if(!x)err('That message is already gone');above(m,x.uid);D.run('UPDATE messages SET hidden=1 WHERE id=?',x.id);D.run('UPDATE reports SET open=0 WHERE msg=?',x.id);live.all({t:'del',id:x.id});log(m.name,'removed a message by',user(x.uid).name,x.text)},
@@ -82,8 +84,8 @@ const MOD={
 
 /* ---------- account routes ---------- */
 const API={
- async signup(b,req,res){if(!ST.safe)err('New accounts are paused while saving is being set up. You can still play as a guest.',503);if(age(b.birthday)<13)err('Sorry, you cannot make an account.',403);const e=email(b.email),n=String(b.name||'').trim(),bad=F.name(n);if(bad)err(bad);goodPw(b.password);if(!lim.sign.hit(req.ip))err('Too many new accounts from here. Try again in an hour.',429);
-  if(D.get('SELECT 1 x FROM users WHERE name_key=?',n.toLowerCase()))err('That name is taken');if(D.get('SELECT 1 x FROM users WHERE email=?',e))err('That email already has an account. Sign in instead.');const pw=await A.hash(b.password),s=C.fresh(),id=A.id();if(['color-sky','color-lime'].includes(b.color))s.on.color=b.color;
+ async signup(b,req,res){if(!ST.safe)err('New accounts are paused while saving is being set up. You can still play as a guest.',503);if(age(b.birthday)<13)err('Sorry, you cannot make an account.',403);const e=email(b.email),n=String(b.name||'').trim(),bad=F.name(n);if(bad)err(bad);goodPw(b.password);const code=dev.cfg().invite;if(code){if(!lim.code.hit(req.ip))err('Too many tries. Wait a few minutes.',429);if(!A.same(String(b.invite||'').trim().toLowerCase(),code.toLowerCase()))err('That invite code is not right')}if(!lim.sign.hit(req.ip))err('Too many new accounts from here. Try again in an hour.',429);
+  if(D.get('SELECT 1 x FROM users WHERE name_key=?',n.toLowerCase()))err('That name is taken');if(D.get('SELECT 1 x FROM users WHERE email=?',e))err('That email already has an account. Sign in instead.');const pw=await A.hash(b.password),s=C.fresh(),id=A.id();s.dew=dev.cfg().start;if(['color-sky','color-lime'].includes(b.color))s.on.color=b.color;
   try{D.run('INSERT INTO users(id,email,name,name_key,pw,created,seen,state) VALUES(?,?,?,?,?,?,?,?)',id,e,n,n.toLowerCase(),pw,Date.now(),Date.now(),JSON.stringify(s))}catch{err('That name or email was just taken')}const u=user(id);login(res,u);sendVerify(u);return mine(u)},
  async login(b,req,res){const e=String(b.email||'').trim().toLowerCase().slice(0,200);if(!lim.loginIp.hit(req.ip)||!lim.login.hit('e'+e))err('Too many tries. Wait 15 minutes, or reset your password.',429);const r=D.get('SELECT id,pw,banned,reason FROM users WHERE email=? OR name_key=?',e,e);if(!await A.verify(String(b.password||'').slice(0,200),r?.pw))err('That email and password do not match',401);
   if(r.banned>Date.now())err(`This account is banned until ${new Date(r.banned).toISOString().slice(0,10)}.${r.reason?' Reason: '+r.reason:''}`,403);lim.login.clear('e'+e);login(res,{id:r.id});D.run('UPDATE users SET seen=? WHERE id=?',Date.now(),r.id);return mine(user(r.id))},
@@ -91,7 +93,9 @@ const API={
  forgot(b,req){if(PROD&&!mail.on())err('Password emails are not set up yet. Ask the person who runs this site.');if(!lim.forgotIp.hit(req.ip))err('Too many requests. Try again in an hour.',429);const e=String(b.email||'').trim().toLowerCase(),r=D.get('SELECT id FROM users WHERE email=?',e);if(r&&lim.mail.hit('u'+r.id)){const u=user(r.id);mail.send(u.email,'Reset your Skylobby password',`Hi ${u.name},\n\nTap this link to choose a new password:\n${link(u,'reset',36e5)}\n\nIt works once, for one hour. If you didn't ask for this, ignore it and your password stays the same.`)}return{}},
  async reset(b,req,res){goodPw(b.password);if(!lim.loginIp.hit(req.ip))err('Too many tries',429);const h=await A.hash(b.password),u=spend(b.token,'reset');D.run('UPDATE users SET pw=?,verified=1 WHERE id=?',h,u.id);D.run('DELETE FROM sessions WHERE uid=?',u.id);live.kick(u.id,true);if(u.banned>Date.now())err('This account is banned',403);login(res,u);return mine(user(u.id))},
  verify(b){const u=spend(b.token,'verify');D.run('UPDATE users SET verified=1 WHERE id=?',u.id);live.tell(u.id,{t:'me'});return{}},
- me(b,req){return req.user?mine(req.user):{guest:true}}};
+ me(b,req){return req.user?mine(req.user):{guest:true,invite:!!dev.cfg().invite}},
+ // Pages report their own crashes here, for the developer tab.
+ oops(b,req){if(lim.oops.hit(req.ip))dev.oops(req.user?.name||'Guest',b);return{}}};
 const AUTHED={
  resend(b,u){if(u.verified)return{};if(!lim.mail.hit('u'+u.id))err('Too many emails. Try again in an hour.',429);sendVerify(u);return{}},
  async password(b,u,req,res){if(!lim.login.hit('p'+u.id))err('Too many tries. Wait 15 minutes.',429);if(!await A.verify(b.old,u.pw))err('Your current password is not right');goodPw(b.password);D.run('UPDATE users SET pw=? WHERE id=?',await A.hash(b.password),u.id);D.run('DELETE FROM sessions WHERE uid=?',u.id);login(res,u);return{}},
@@ -106,7 +110,7 @@ const AUTHED={
 /* ---------- http ---------- */
 const files=new Map,PUB=path.join(__dirname,'../public'),TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',png:'image/png',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json'};
 for(const f of fs.readdirSync(PUB)){let b=fs.readFileSync(path.join(PUB,f));if(f.endsWith('.html'))b=Buffer.from(b.toString().replaceAll('{{CONTACT}}',(process.env.CONTACT_EMAIL||'the person who runs this site').replace(/[&<>"]/g,'')));files.set('/'+f,{b,z:zlib.gzipSync(b,{level:9}),tag:'"'+crypto.createHash('sha1').update(b).digest('base64url')+'"',type:TYPE[f.split('.').pop()]||'application/octet-stream'})}
-const HEAD={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
+const HEAD={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'"};
 const ip=req=>process.env.RAILWAY_ENVIRONMENT_NAME||process.env.RAILWAY_ENVIRONMENT?String(req.headers['x-real-ip']||req.socket.remoteAddress):PROD?(String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||req.socket.remoteAddress):req.socket.remoteAddress;
 const sameSite=req=>{const o=req.headers.origin;if(!o)return false;try{return new URL(o).host===req.headers.host}catch{return false}};
 const read=req=>new Promise((ok,no)=>{let n=0;const a=[];req.on('data',d=>{n+=d.length;if(n>16384){no(Object.assign(new Error('Too big'),{status:413}));req.destroy()}else a.push(d)});req.on('end',()=>{try{const j=JSON.parse(Buffer.concat(a).toString()||'{}');ok(j&&typeof j==='object'&&!Array.isArray(j)?j:{})}catch{no(Object.assign(new Error('Bad request'),{status:400}))}});req.on('error',no)});
@@ -124,10 +128,12 @@ const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeade
   if(!x&&has(AUTHED,a))return json(200,await AUTHED[a](b,u,req,res));
   if(a==='op'&&has(OPS,x)){let r;try{const own=u.state.own.length;r=D.tx(()=>{const q=OPS[x](u,b);put(u);return q});const extra=typeof r==='function'?(r(),{}):r||{};if(x!=='play'&&x!=='boards')live.player(pub(u));if(x==='block'||x==='unblock')live.blocks(u.id,u.blocks);if(x==='result'&&u.state.war)live.war();return json(200,{...extra,earned:x==='result'?u.state.own.slice(own):[],me:mine(u)})}catch(e){if(e.say)return json(e.status,{error:e.message,me:mine(user(u.id))});throw e}}
   if(a==='mod'&&has(MOD,x)){if(!RANK[u.role])return json(403,{error:'Not allowed'});return json(200,MOD[x](u,b)||{})}
+  if(a==='dev'&&has(dev.DEV,x)){if(u.role!=='admin')return json(403,{error:'Not allowed'});return json(200,D.tx(()=>dev.DEV[x](u,b))||{})}
   json(404,{error:'No such thing'})}
  catch(e){if(!e.status)console.error(e);if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'Something broke on our side. Try again.'})}});
 server.headersTimeout=15000;server.requestTimeout=20000;
-const live=Live({server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha:A.sha});
+const live=Live({rate:()=>dev.cfg().rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha:A.sha});
+const dev=Dev({war,D,C,user,put,pub,mine,live,log,err,F,ST,mail,TODAY:today});
 D.tidy();const tt=setInterval(()=>{try{D.tidy()}catch(e){console.error('tidy',e)}},6*36e5);tt.unref();
 return{server,D,live,safe:ST.safe,stop:()=>new Promise(r=>{clearInterval(tt);live.stop();server.close(()=>{D.close();r()});server.closeAllConnections?.()})}}
 module.exports=create;create.storage=storage;

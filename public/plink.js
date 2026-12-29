@@ -45,5 +45,6 @@ start(el,mode,api){
  cv.onpointermove=at;cv.onpointerdown=e=>{at(e);cv.setPointerCapture(e.pointerId)};cv.onpointerup=e=>{if(turn===0){at(e);fire()}};
  cv.onkeydown=e=>{if(turn||ball)return;if(e.key==='ArrowLeft')setAim(aim+.03);else if(e.key==='ArrowRight')setAim(aim-.03);else if(e.key===' ')fire();else return;e.preventDefault()};
  calc();hud();note.textContent='Point and click to fire. On a phone, drag to aim and let go.';cv.focus({preventScroll:true});requestAnimationFrame(loop);
+ api.tools?.({'+5 balls':()=>{if(solo)balls+=5;else shots[0]+=5;hud()},'Leave one sun':()=>{let k=0;pegs.forEach(p=>{if(p.k==='s'&&!p.gone&&k++)p.gone=true});calc();hud()}});
  return()=>{alive=false}}});
 }

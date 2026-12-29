@@ -14,6 +14,7 @@ start(el,mode,api){const vs=mode==='pvp',foe=vs?api.bot():null,qs=api.daily?api.
  function done(k){clearInterval(tm);const b=qs[n],g=k<0?0:depth(b,k);d+=g;api.answers?.push(k<0?null:b.a[k].split('/')[0]);let r=-1;if(vs&&Math.random()<.9){r=Math.random()**1.7*b.a.length*.75|0;f+=depth(b,r)}api.sfx(g?'plink':'bad',Math.round(g/80));place();
   const deep=b.a.slice(-12).sort(()=>Math.random()-.5).slice(0,3).map(cap).join(', ');n++;P.innerHTML=head()+`<h2>${k<0?'Out of time':cap(b.a[k])}</h2><p class="big num">${g?'+'+g+' m':'0 m'}</p><p>${g>=850?'Nobody says that. Beautiful.':g>=500?'A proper deep cut.':g?'A lot of people say that one.':'You float where you are.'}${vs?` ${api.esc(foe.name)} ${r<0?'froze up.':`said ${cap(b.a[r])} for ${depth(b,r)} m.`}`:''}</p><p class="napkin">Deeper: ${deep}</p><button class="gl green" id="dn">${n<7?'Next prompt':'Surface'}</button>`;const x=P.querySelector('#dn');x.focus();
   x.onclick=()=>{if(!alive)return;if(n<7)return ask();const w=vs?d>f:d>=3000;api.finish({won:w,draw:vs&&d===f,dew:w?60+d/200:10+d/250,flag:d>=5000?'deep':'',line:vs?`You reached ${d.toLocaleString()} m. ${foe.name} reached ${f.toLocaleString()} m.`:`You reached ${d.toLocaleString()} m.`})}}
+ api.tools?.({'Show the deepest answer':()=>api.toast(cap(qs[Math.min(n,6)].a.at(-1))),'Stop the clock':()=>clearInterval(tm)});
  ask();return()=>{alive=false;clearInterval(tm)}}});
 window.DEEP_TEST={BANK,look,depth};
 }

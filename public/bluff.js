@@ -50,6 +50,7 @@ start(el,mode,api){const vs=mode==='pvp',foe=vs?api.bot():null;let alive=true,ro
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const d=b.dataset;if(d.p){const i=+d.p;if(sel.has(i))sel.delete(i);else if(sel.size<5)sel.add(i);api.sfx('tap');render();el.querySelector(`[data-p="${i}"]`)?.focus({preventScroll:true})}
   else if(d.a==='play')play();else if(d.a==='disc'){disc--;msg='Fresh cards.';api.sfx('roll');refill();render()}else if(d.a==='sort'){byRank=!byRank;render()}
   else if(d.g){const g=offer[+d.g];tips-=g.c;gs.push(g);offer.splice(+d.g,1);api.sfx('coin');draw()}else if(d.k){gs.splice(+d.k,1);tips+=2;draw()}else if(d.a==='up'){tips-=4;lv[up]=(lv[up]||0)+1;api.sfx('coin');draw()}else if(d.a==='re'){tips-=2;roll();draw()}else if(d.a==='next'){round++;deal()}};
+ api.tools?.({'+20 tips':()=>{tips+=20;el.querySelector('.offer')?draw():render()},'Pick my best hand':()=>{if(el.querySelector('.offer')||busy)return;sel=new Set(best(hand,gs,opts()).cs.map(c=>c.id));render()},...(vs?{}:{'One hand from winning':()=>{if(el.querySelector('.offer')||busy)return;tot=NEED[round]-1;render()}})});
  if(vs)shop('Pick a guest to start.'),round=-1;else deal();return()=>{alive=false;clearTimeout(timer)}}});
 window.BLUFF_TEST={rate,best,score,G,NEED,deck,HT};
 }

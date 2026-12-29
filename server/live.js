@@ -4,7 +4,7 @@ const {Chess}=require('../public/chess-rules.js');
 const W={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/words.js'),'utf8'),W.ctx={Set});const ANSWERS=[...W.ctx.ANSWERS],GUESSES=new Set(W.ctx.GUESSES);
 const mark=(g,w)=>{const r=Array(5).fill('x'),l=[...w];for(let i=0;i<5;i++)if(g[i]===w[i]){r[i]='g';l[i]=0}for(let i=0;i<5;i++)if(r[i]==='x'){const k=l.indexOf(g[i]);if(k>=0){r[i]='y';l[k]=0}}return r.join('')};
 const pick=a=>a[Math.random()*a.length|0];
-module.exports=function({server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha}){
+module.exports=function({rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha}){
 const wss=new WebSocketServer({noServer:true,maxPayload:4096}),conns=new Map; // uid -> Set of sockets
 const send=(s,o)=>{if(s.readyState===1&&s.bufferedAmount<1e6)s.send(JSON.stringify(o))};
 const each=f=>{for(const[,set]of conns)for(const s of set)f(s)};
@@ -27,11 +27,11 @@ class Match{constructor(game,a,b){this.game=game;this.s=[a,b];this.uid=[a.uid,b.
  to(i,o){if(this.s[i])send(this.s[i],{t:'m',id:this.id,...o})}
  left(i){if(this.done)return;this.s[i]=null;this.to(1-i,{k:'away',ms:GRACE});clearTimeout(this.gone[i]);this.gone[i]=setTimeout(()=>this.end(1-i,'left'),GRACE)}
  back(i,sock){clearTimeout(this.gone[i]);this.s[i]=sock;sock.match=this;sock.seat=i;send(sock,{...this.hello(i),again:true});this.to(1-i,{k:'back'})}
- end(w,why){if(this.done)return;this.done=true;matches.delete(this);this.stop?.();this.show(true);for(const e of this.eyes){send(e,{t:'watchend',id:this.id,winner:w<0?'':user(this.uid[w])?.name||''});e.eye=null}lives();this.gone.forEach(clearTimeout);const day=Date.now()-864e5,n=D.get('SELECT COUNT(*) n FROM matches WHERE at>? AND ((a=? AND b=?) OR (a=? AND b=?))',day,this.uid[0],this.uid[1],this.uid[1],this.uid[0]).n;
-  D.run('INSERT INTO matches(game,a,b,winner,at) VALUES(?,?,?,?,?)',this.game,this.uid[0],this.uid[1],w<0?'':this.uid[w],Date.now());
+ end(w,why){if(this.done)return;this.done=true;matches.delete(this);clearInterval(this.brain);this.stop?.();this.show(true);for(const e of this.eyes){send(e,{t:'watchend',id:this.id,winner:w<0?'':user(this.uid[w])?.name||''});e.eye=null}lives();this.gone.forEach(clearTimeout);const day=Date.now()-864e5,n=D.get('SELECT COUNT(*) n FROM matches WHERE at>? AND ((a=? AND b=?) OR (a=? AND b=?))',day,this.uid[0],this.uid[1],this.uid[1],this.uid[0]).n;
+  if(!this.dev)D.run('INSERT INTO matches(game,a,b,winner,at) VALUES(?,?,?,?,?)',this.game,this.uid[0],this.uid[1],w<0?'':this.uid[w],Date.now());
   // Full pay needs a real game: not over in seconds, and not the same two people over and over.
-  const real=TEST||Date.now()-this.at>15000,rate=n>=8?0:n>=4?.5:1;
-  [0,1].forEach(i=>{const u=user(this.uid[i]);if(!u)return;const won=w===i,s=u.state,had=s.own.length;let got=0,done=[];D.tx(()=>{s.plays[this.game]=(s.plays[this.game]||0)+1;if(real)got=pay(u,Math.round((won?110:w<0?50:why==='left'?0:30)*rate));if(real)done=progress(u,{game:this.game,won,dew:got,live:true});if(won&&real&&rate){s.wins[this.game]=(s.wins[this.game]||0)+1;s.flags.livewins=(s.flags.livewins||0)+1;if(this.game==='chess'||this.game==='blob')s.flags[this.game]=true;if(this.game==='spell'){const f=this.fac[i];s.war[f]=(s.war[f]||0)+5;addWar(f,5);warOut()}}put(u)});
+  const real=TEST||this.dev||Date.now()-this.at>15000,rate=this.dev?1:n>=8?0:n>=4?.5:1;
+  [0,1].forEach(i=>{const u=user(this.uid[i]);if(!u||u.id==='testbot')return;const won=w===i,s=u.state,had=s.own.length;let got=0,done=[];D.tx(()=>{s.plays[this.game]=(s.plays[this.game]||0)+1;if(real)got=pay(u,Math.round((won?110:w<0?50:why==='left'?0:30)*rate));if(real)done=progress(u,{game:this.game,won,dew:got,live:true});if(won&&real&&rate){s.wins[this.game]=(s.wins[this.game]||0)+1;s.flags.livewins=(s.flags.livewins||0)+1;if(this.game==='chess'||this.game==='blob')s.flags[this.game]=true;if(this.game==='spell'){const f=this.fac[i];s.war[f]=(s.war[f]||0)+5;if(!this.dev){addWar(f,5);warOut()}}}put(u)});
    if(this.s[i]){this.s[i].match=null;send(this.s[i],{t:'over',id:this.id,won,draw:w<0,why,got,rate,done,earned:s.own.slice(had),line:this.line?.(i)||'',me:mine(user(u.id))})}all({t:'player',p:pub(u)})})}}
 const matches=new Set;
 class ChessM extends Match{constructor(a,b){Math.random()<.5?super('chess',a,b):super('chess',b,a);this.g=new Chess;this.clock=[6e5,6e5];this.turnAt=Date.now();this.arm()}
@@ -81,9 +81,21 @@ const invites=new Map;
 function invite(s,uid,game,want){const no=x=>send(s,{t:'noinvite',x}),n=Date.now();if(!KIND[game]||s.match||uid===s.uid)return;if(n-(s.asked||0)<(TEST?0:4000))return no('Give them a second before asking again.');s.asked=n;const t=[...(conns.get(uid)||[])].filter(o=>!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid));if(!t.length)return no('They are not around right now.');if(t.some(o=>o.match))return no('They are in a match right now.');
  leaveQ(s);dropInvites(s);if(game==='spell')s.want=C.FACTIONS.includes(want)?want:'vowel';const id=Math.random().toString(36).slice(2),v={from:s,uid,game,tm:setTimeout(()=>{invites.delete(id);no('No answer. Maybe next time.');tell(uid,{t:'uninvite',id})},45000)};invites.set(id,v);tell(uid,{t:'invite',id,game,by:pub(user(s.uid))});send(s,{t:'asked'})}
 const dropInvites=s=>{for(const[id,v]of invites)if(v.from===s){clearTimeout(v.tm);invites.delete(id);tell(v.uid,{t:'uninvite',id})}};
-function answer(s,id,yes,want){const v=invites.get(id);if(!v||v.uid!==s.uid)return send(s,{t:'noinvite',x:'That challenge has ended.'});clearTimeout(v.tm);invites.delete(id);tell(s.uid,{t:'uninvite',id});if(!yes)return send(v.from,{t:'noinvite',x:'They passed this time.'});if(v.from.readyState!==1||v.from.match||s.match)return send(s,{t:'noinvite',x:'They are already in a match.'});leaveQ(s);if(v.game==='spell')s.want=C.FACTIONS.includes(want)?want:'hard';new KIND[v.game](v.from,s).begin()}
+function answer(s,id,yes,want){const v=invites.get(id);if(!v||v.uid!==s.uid)return send(s,{t:'noinvite',x:'That challenge has ended.'});clearTimeout(v.tm);invites.delete(id);tell(s.uid,{t:'uninvite',id});if(!yes)return send(v.from,{t:'noinvite',x:'They passed this time.'});if(v.from.readyState!==1||v.from.match||s.match)return send(s,{t:'noinvite',x:'They are already in a match.'});leaveQ(s);if(v.game==='spell')s.want=C.FACTIONS.includes(want)?want:'hard';const m=new KIND[v.game](v.from,s);if(v.from.play){v.from.match=m;v.from.seat=m.s.indexOf(v.from);v.from.play()}m.begin()}
 const leaveQ=s=>{for(const k in queues){const i=queues[k].indexOf(s);if(i>=0)queues[k].splice(i,1)}s.q=null};
 function queue(s,game,want){if(!queues[game]||s.match)return;leaveQ(s);if(game==='spell'){s.want=C.FACTIONS.includes(want)?want:'vowel'}const q=queues[game],i=q.findIndex(o=>o.uid!==s.uid&&!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid)&&o.readyState===1);if(i<0){q.push(s);s.q=game;send(s,{t:'waiting',game,online:conns.size});return}const o=q.splice(i,1)[0];o.q=null;new KIND[game](o,s).begin()}
+
+/* ---------- the test bot: lets the developer try live games alone ---------- */
+function testbot(game){const b={uid:'testbot',role:'player',readyState:1,bufferedAmount:0,blocks:[],want:pick(C.FACTIONS),send(){}};
+ b.play=()=>{const m=b.match,i=b.seat,go=o=>{if(!m.done){m.msg(i,o);if(!m.done)m.show()}};let t=0,busy=0,grid=Array(84).fill('0');m.dev=true;
+  m.brain=setInterval(()=>{if(m.done)return clearInterval(m.brain);t++;
+   if(game==='chess'){if((m.g.turn()==='w'?0:1)===i&&++busy>1){busy=0;const l=m.g.moves({verbose:true}),c=l.filter(x=>x.captured),v=pick(c.length&&Math.random()<.7?c:l);if(v)go({k:'mv',from:v.from,to:v.to})}}
+   else if(game==='spell'){if(t%9===0)go({k:'guess',w:pick(ANSWERS)})}
+   else if(game==='blob'){if(t%3===0){const x=Math.random()*6|0;for(let y=13;y>5;y--)if(grid[y*6+x]==='0'){grid[y*6+x]=String(1+Math.random()*4|0);break}if(grid.filter(c=>c!=='0').length>40)grid.fill('0');go({k:'b',b:grid.join(''),s:t*20})}if(t%22===0)go({k:'g',n:2+Math.random()*5|0})}
+   else if(m.a&&m.a[i]==null&&!m.rev&&++busy>4){busy=0;if(game==='park')go({k:'a',v:+(PARK.Q[m.qs[m.n]][2]*10**((Math.random()-.5)*1.4)).toPrecision(2)||1});else{const a=DEEP.BANK[m.qs[m.n]].a;go({k:'a',v:a[Math.random()*a.length*.7|0].split('/')[0]})}}},TEST?40:700)};return b}
+const isDev=s=>user(s.uid)?.role==='admin';
+function devMatch(s,game,want){if(!isDev(s)||!KIND[game]||s.match)return;leaveQ(s);dropInvites(s);s.want=C.FACTIONS.includes(want)?want:'vowel';const b=testbot(game),m=new KIND[game](s,b);b.match=m;b.seat=m.s.indexOf(b);b.play();m.begin()}
+function devInvite(s,game){if(!isDev(s)||!KIND[game])return;const b=testbot(game),id=Math.random().toString(36).slice(2);invites.set(id,{from:b,uid:s.uid,game,tm:setTimeout(()=>{invites.delete(id);tell(s.uid,{t:'uninvite',id})},45000)});tell(s.uid,{t:'invite',id,game,by:pub(user('testbot'))})}
 
 /* ---------- chat ---------- */
 const strikes=new Map;
@@ -96,17 +108,17 @@ const top=()=>D.all('SELECT id FROM users WHERE banned<? ORDER BY pts DESC LIMIT
 server.on('upgrade',(req,sock,head)=>{const no=c=>{sock.write(`HTTP/1.1 ${c}\r\nConnection: close\r\n\r\n`);sock.destroy()};if(req.url!=='/live'||!sameSite(req))return no('403 Forbidden');const t=cookie(req),u=byToken(t);if(!u)return no('401 Unauthorized');if((conns.get(u.id)?.size||0)>=4)return no('429 Too Many Requests');wss.handleUpgrade(req,sock,head,s=>{s.sess=sha(t);join(s,u)})});
 function join(s,u){s.uid=u.id;s.role=u.role;s.blocks=u.blocks;s.alive=true;const first=!conns.has(u.id);if(first)conns.set(u.id,new Set);conns.get(u.id).add(s);D.run('UPDATE users SET seen=? WHERE id=?',Date.now(),u.id);
  const people=new Map(top().map(p=>[p.uid,p]));for(const id of conns.keys()){const x=user(id);if(x)people.set(id,pub(x))}
- send(s,{t:'hello',players:[...people.values()],online:[...conns.keys()],chat:history(),open:D.setting('chat')!=='closed',war:war(),lives:liveList(),reports:u.role==='player'?0:D.get('SELECT COUNT(*) n FROM reports WHERE open=1').n});
+ send(s,{t:'hello',players:[...people.values()],online:[...conns.keys()],chat:history(),open:D.setting('chat')!=='closed',war:war(),lives:liveList(),rate:rate(),reports:u.role==='player'?0:D.get('SELECT COUNT(*) n FROM reports WHERE open=1').n});
  if(first)each(o=>o!==s&&send(o,{t:'in',p:pub(u)}));
  let bucket=60,last=Date.now();
  s.on('pong',()=>s.alive=true);s.on('error',()=>{});
  s.on('message',raw=>{const n=Date.now();bucket=Math.min(60,bucket+(n-last)/1000*20);last=n;if(--bucket<0)return s.close(1008,'too fast');let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m!=='object')return;
-  try{if(m.t==='chat')talk(s,m.x);else if(m.t==='queue')queue(s,m.game,m.want);else if(m.t==='unqueue'){leaveQ(s);dropInvites(s)}else if(m.t==='invite')invite(s,String(m.uid),m.game,m.want);else if(m.t==='answer')answer(s,String(m.id),!!m.yes,m.want);else if(m.t==='watch')watch(s,String(m.id));else if(m.t==='unwatch')unwatch(s);
+  try{if(m.t==='chat')talk(s,m.x);else if(m.t==='queue')queue(s,m.game,m.want);else if(m.t==='unqueue'){leaveQ(s);dropInvites(s)}else if(m.t==='invite')invite(s,String(m.uid),m.game,m.want);else if(m.t==='answer')answer(s,String(m.id),!!m.yes,m.want);else if(m.t==='devmatch')devMatch(s,m.game,m.want);else if(m.t==='devinvite')devInvite(s,m.game);else if(m.t==='devend'){if(s.match?.dev)s.match.end(m.won===null?-1:m.won?s.seat:1-s.seat,'words')}else if(m.t==='watch')watch(s,String(m.id));else if(m.t==='unwatch')unwatch(s);
    else if(m.t==='emote'){const k='emote-'+String(m.k).slice(0,20);if(n-(s.emo||0)<900)return;if(C.item(k)?.type==='emote'&&user(s.uid)?.state.own.includes(k)&&(s.emo=n))each(o=>{if(!o.blocks.includes(s.uid))send(o,{t:'emote',uid:s.uid,k:k.slice(6)})})}
    else if(m.t==='m'&&s.match&&s.match.id===m.id){const g=s.match;g.msg(s.seat,m);if(!g.done)g.show()}
    else if(m.t==='resume'){const g=[...matches].find(g=>g.id===m.id),i=g?g.uid.indexOf(s.uid):-1;if(i>=0&&!g.s[i])g.back(i,s);else if(!g)send(s,{t:'lost',id:m.id})}}catch(e){console.error('live',e)}});
  s.on('close',()=>{leaveQ(s);dropInvites(s);unwatch(s);if(s.match)s.match.left(s.seat);const set=conns.get(s.uid);set?.delete(s);if(set&&!set.size){conns.delete(s.uid);all({t:'out',uid:s.uid})}})}
 const beat=setInterval(()=>each(s=>{if(!s.alive)return s.terminate();s.alive=false;s.ping()}),25000);beat.unref();
-return{all,tell,staff,store,chat,player:p=>all({t:'player',p}),war:warOut,blocks:(uid,b)=>conns.get(uid)?.forEach(s=>s.blocks=b),
+return{count:()=>conns.size,all,tell,staff,store,chat,player:p=>all({t:'player',p}),war:warOut,blocks:(uid,b)=>conns.get(uid)?.forEach(s=>s.blocks=b),
  kick(uid,quiet,sess){conns.get(uid)?.forEach(s=>{if(sess&&s.sess!==sess)return;if(!quiet)send(s,{t:'kicked'});s.close(4001,'signed out')})},matches,
  stop(){clearInterval(beat);clearTimeout(warT);clearTimeout(lvT);for(const v of invites.values())clearTimeout(v.tm);for(const m of matches){m.done=true;m.stop?.();m.gone.forEach(clearTimeout);clearTimeout(m.shT)}each(s=>s.terminate());wss.close()}}};

@@ -20,6 +20,7 @@ start(el,mode,api){const vs=mode==='pvp',foe=vs?api.bot():null,qs=[];if(api.dail
   el.innerHTML=dots()+`<div class="panel park"><small>${q[0]}</small><h2>${fmt(a)} ${q[1]}</h2><div class="line"><i class="mid"></i>${[-3,-2,-1,1,2,3].map(k=>`<u style="left:${50+k/3*46}%">${k<0?'÷':'×'}${10**Math.abs(k)}</u>`).join('')}<div class="pin" style="left:${pos(v)}%">${api.buddy(api.me(),x<3?'yay':x>20?'sad':'')}</div>${vs?`<div class="pin foe" style="left:${pos(b)}%">${api.buddy(foe)}</div>`:''}</div>
   <p class="big num">${show(x)}</p><p>You said ${fmt(v)}. ${x<1.05?'Outrageous. Dead on.':x<2?'Right in the ballpark.':x<5?'Same neighborhood.':v>a?'Too high by a lot.':'Too low by a lot.'}${vs?` ${api.esc(foe.name)} said ${fmt(b)}.`:''}</p><p class="napkin">${q[3]}</p><button class="gl green" id="nx">${n<2?'Next question':'See the result'}</button></div>`;
   const nx=el.querySelector('#nx');nx.focus();nx.onclick=()=>{if(++n<3)return ask();const m=avg(mine),t=vs?avg(theirs):4,w=m<t;api.finish({won:w,dew:w?(m<2?90:65):18,flag:m<2?'park':'',line:vs?`Your average was ${show(m)}. ${foe.name} averaged ${show(t)}.`:`Your average was ${show(m)}.`})}}
+ api.tools?.({'Show the answer':()=>api.toast(fmt(qs[Math.min(n,2)][2]))});
  ask();return()=>{}}});
 window.BALLPARK_TEST={parse,calc,fmt};
 }

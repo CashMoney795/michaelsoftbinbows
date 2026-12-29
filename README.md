@@ -26,6 +26,8 @@ Emails are printed in the terminal instead of being sent.
 
 Sign up on your own site, open **Buddy**, then **Account settings**, and type your `ADMIN_KEY` under "I run this site". A **Mod** tab appears. From there you can appoint moderators.
 
+A **Dev** tab appears too, for the admin only: play any game or live match with cheats, change your own account, preview effects, set the Dew multiplier or an invite code for the whole site, send gifts, and see crashes from players' screens.
+
 ## Turn on email
 
 Password resets and email confirmation need a Resend account and a domain name you own, verified in Resend. Then add `RESEND_API_KEY` and `MAIL_FROM` (for example `Skylobby <hello@yourdomain.com>`). Once email is on, people must confirm their address before they can chat.

@@ -329,3 +329,12 @@ button.pv{cursor:pointer;transition:transform .15s}button.pv:hover{transform:sca
 .lite #sky *,.lite .eye,.lite .ti,.lite .nm,.lite .msg p,.lite .ped,.lite .res .twk,.lite .res .spin{animation:none!important}.liter .bub:not(.party){display:none}.liter .res .mv,.liter .item .mv{animation:none!important}
 .res:first-child .talk{left:4px;transform:none;animation:none}.res:first-child .talk::after{left:34%}.res:last-child .talk{left:auto;right:4px;transform:none;animation:none}.res:last-child .talk::after{left:66%}
 .emos .tod{color:#fff;text-shadow:0 1px 2px #5a2c00;background:linear-gradient(#ffffff90,#fff0 50%),linear-gradient(#f0a010,#b35f00)}
+
+/* ---------- Developer tab ---------- */
+.devgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-top:14px;align-items:start}.devbody{margin-top:14px}.devbody>.box{margin-top:14px}.devbody .box p{font-size:15px;margin-bottom:6px}
+.devstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.devstats .num{font-size:22px;color:var(--deep)}.devstats .bad{color:#b3261e}select.field{appearance:auto}
+#devbar{position:fixed;left:10px;bottom:10px;z-index:65;display:flex;flex-wrap:wrap;gap:5px;max-width:min(430px,calc(100vw - 20px));padding:5px;border-radius:14px;background:#0b2335e0}#devbar[hidden]{display:none}#devbar button{min-height:32px;padding:3px 11px;border-radius:9px;color:#fff;font-size:14px;font-weight:700;background:#ffffff26}#devbar button:hover{background:#ffffff45}#devbar button:first-child{color:#8effa0}
+#unhide{position:fixed;right:14px;bottom:14px;z-index:44}#sizer{position:fixed;inset:0;z-index:70;background:#05406bcc;display:grid;place-items:center;padding:12px}#sizer>div{display:grid;gap:8px;justify-items:end;height:100%;max-width:100%}#sizer iframe{height:min(780px,calc(100vh - 90px));max-width:100%;border:0;border-radius:18px;background:#fff}
+.boost{display:inline-block;margin:3px 0;padding:1px 12px;border-radius:99px;font-size:14px;color:#5a2c00;text-shadow:none;background:linear-gradient(#fff3b0,#ffb92e)}
+#devbar{max-width:285px}.devcols{columns:3 270px;column-gap:14px;margin-top:14px}.devcols .box{break-inside:avoid;margin:0 0 14px}
+@media(max-width:1340px){#devbar{bottom:88px;max-width:min(430px,calc(100vw - 20px))}}@media(max-width:700px){.boost~p{display:none}}
