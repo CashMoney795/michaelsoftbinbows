@@ -28,6 +28,9 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 - Cheated wins must not touch the faction war, puzzle boards or the match history.
 - Site settings (Dew multiplier, daily cap, starting Dew, invite code) live in the `cfg` setting. Read them with `dev.cfg()`.
 
+- The admin has two saves. Dev mode (`users.dev=1`) is a sandbox: cheats work, and it never reaches a leaderboard, the faction war, puzzle boards or match history. Player mode is the real save with no cheats. The other save waits in `users.alt`.
+- No bots in the lobby, chat or leaderboard, ever. Computer rivals exist only inside single player games.
+
 ## Look
 Themes swap the CSS variables at the top of `public/style.css`; theme-only scenery in `index.html` uses the `t-reef`, `t-snow`, `t-metro` and `t-space` classes. Buddies animate only where they are large (`.res`, `.mirror`, `.item`, `.vs`), never in chat. Respect reduced motion, and the `lite` class the page adds on slow computers.
 
