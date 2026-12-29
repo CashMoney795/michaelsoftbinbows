@@ -1,0 +1,17 @@
+{
+  "name": "skylobby",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skylobby: a Frutiger Aero browser arcade lobby with accounts, moderated chat and live matches",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13 <25"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}
