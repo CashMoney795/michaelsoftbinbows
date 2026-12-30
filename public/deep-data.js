@@ -34,8 +34,10 @@ const C={
 "Name a bird":"eagle/bald eagle,parrot,pigeon,owl,crow,robin,chicken,duck,penguin,hawk,cardinal,seagull/gull,flamingo,blue jay,hummingbird,goose,sparrow,turkey,ostrich,swan,peacock,woodpecker,raven,toucan,falcon,dove,vulture,pelican,canary,finch,emu,stork,parakeet,cockatoo,heron,macaw,quail,kiwi,osprey,crane,bluebird,oriole,pheasant,starling,albatross,condor,swallow,mockingbird,puffin,cuckoo,kingfisher,cassowary,wren,magpie,cockatiel,blackbird,chickadee,nightingale,lark,grouse,ibis,kookaburra,partridge,roadrunner,buzzard,kestrel,thrush,egret,loon,cormorant,warbler,booby/blue footed booby,sandpiper,nuthatch,grackle,tern,jackdaw,hoopoe,lyrebird,bittern,shrike,shoebill,plover,curlew,guillemot,hornbill,avocet,frigatebird,oystercatcher,wigeon,turaco,secretary/secretary bird,kakapo,hoatzin,dunnock,potoo,wryneck,dotterel"};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+# ]/g,'').replace(/^(the|a|an) /,'').replace(/ (sea|ocean|dog)$/,'').replace(/ /g,'');
 const BANK=Object.entries(C).map(([q,l])=>{const a=l.split(','),m=new Map;a.forEach((x,i)=>x.split('/').forEach(y=>m.set(norm(y),i)));return{q,a,m}});
-const depth=(b,i)=>Math.round((80+920*(i/(b.a.length-1))**.75)/10)*10;
+// The same lists on the server, which knows far more answers. An answer only the server knows joins the end of the list.
+'nocoast element2 dino pasta instrument bone shakes greekg africa dog currency seax code moonx olympic watermammal fruit cheese statecap constellation tree gem dance spice shark bread eurocap fabric cardgame bird'.split(' ').forEach((id,i)=>BANK[i].id=id);const more=(b,s,r)=>{let i=b.m.get(norm(r.name));if(i==null){i=b.a.push(r.name.toLowerCase())-1;(b.x||={})[i]=r.pts*10;b.m.set(norm(r.name),i)}b.m.set(norm(s),i);return i};
+BANK.forEach(b=>b.n=b.a.length);const depth=(b,i)=>b.x?.[i]??Math.round((80+920*(i/(b.n-1))**.75)/10)*10;
 const look=(b,s)=>{const k=norm(s);for(const t of[k,k.replace(/s$/,''),k+'s',k.replace(/es$/,'')])if(b.m.has(t))return b.m.get(t);return-1};
 const cap=s=>s.split('/')[0].replace(/(^| )\w/g,c=>c.toUpperCase());
-const X={BANK,look,depth,cap};if(typeof module!=='undefined'&&module.exports)module.exports=X;else root.DEEP=X;
+const X={BANK,look,depth,cap,more};if(typeof module!=='undefined'&&module.exports)module.exports=X;else root.DEEP=X;
 })(globalThis);

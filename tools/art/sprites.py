@@ -124,6 +124,16 @@ def _():
  for s in(-1,1):
   pts=[(s*(7.0+.9*math.cos(a)*q),-.25+1.0*math.sin(a)*q,.0) for a,q in zip(r.uniform(0,6.28,900),r.uniform(0,1,900)**.5)];grass(pts,gm('#4aa810','#c8f850',1.5),.55,.03,.4)
   for i in range(6):x=s*(6.6+r.uniform(0,1.1));y=r.uniform(-1.2,.3);sph((x,y,.5),.13,P(['#ffffff','#ff8ac0','#ffd020'][i%3],.3),(1,1,.6),seg=14)
+# The urchin everybody passes round: a glassy ball with glowing spines, no face, alive because the spines breathe.
+@sp('urchin',380,380,5.2,(0,0,0),0,an=14,ms=80)
+def _():
+ q=ph();m=mat('ub','#7a3aff',.06,coat=1,sss=.25,emit=.35,emitcol='#5a1ad8');ramp(m,[(0,'#2a0a78'),(.55,'#7a3aff'),(1,'#ff8ae8')],lo=-1.2,hi=1.3);sph((0,0,0),1.18,m);tip=mat('ut','#ffe08a',.15,emit=2.4,emitcol='#ffb02a');sp=mat('us','#a86aff',.1,coat=1,emit=.35,emitcol='#8a3aff');n=86
+ for i in range(n):
+  z=1-2*(i+.5)/n;a=i*2.39996;r=math.sqrt(1-z*z);d=Vector((r*math.cos(a),r*math.sin(a),z))
+  if d.y>.45:continue
+  l=(.95 if i%3 else .72)*(1+.13*math.sin(q+i*1.7));sw=Vector((math.sin(q+i)*.06,0,math.cos(q+i*1.3)*.06));p0=d*1.05;p1=d*(1.12+l*.55)+sw*.5;p2=d*(1.12+l)+sw
+  tube([tuple(p0),tuple(p1),tuple(p2)],.085,sp,radii=[1.3,.8,.28]);sph(tuple(p2),.05,tip,seg=12)
+
 if __name__=='__main__':
  for d in('raw/w','out/w'):os.makedirs(d,exist_ok=True)
  for n in(sys.argv[1:] or list(W2)):

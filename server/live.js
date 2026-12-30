@@ -3,8 +3,9 @@ const {WebSocketServer}=require('ws'),fs=require('fs'),path=require('path'),vm=r
 const {Chess}=require('../public/chess-rules.js');
 const W={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/words.js'),'utf8'),W.ctx={Set});const ANSWERS=[...W.ctx.ANSWERS],GUESSES=new Set(W.ctx.GUESSES);
 const mark=(g,w)=>{const r=Array(5).fill('x'),l=[...w];for(let i=0;i<5;i++)if(g[i]===w[i]){r[i]='g';l[i]=0}for(let i=0;i<5;i++)if(r[i]==='x'){const k=l.indexOf(g[i]);if(k>=0){r[i]='y';l[k]=0}}return r.join('')};
+const DEEP=require('./deep'),{Pass}=require('../public/deep-pass.js');
 const pick=a=>a[Math.random()*a.length|0];
-module.exports=function({rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha}){
+module.exports=function({rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,dives,log,TEST,sha}){
 const wss=new WebSocketServer({noServer:true,maxPayload:4096}),conns=new Map; // uid -> Set of sockets
 const send=(s,o)=>{if(s.readyState===1&&s.bufferedAmount<1e6)s.send(JSON.stringify(o))};
 const each=f=>{for(const[,set]of conns)for(const s of set)f(s)};
@@ -59,17 +60,18 @@ class BlobM extends Match{constructor(a,b){super('blob',a,b);this.seed=Math.rand
   if(m.k==='g'){const n=Math.max(0,Math.min(m.n|0,72)),most=30+(Date.now()-this.at)/1000*6;this.sent[i]+=n;if(n&&this.sent[i]<=most)this.to(1-i,{k:'g',n})} // more junk than anyone could earn is ignored
   if(m.k==='b'&&typeof m.b==='string'&&/^[0-5]{84}$/.test(m.b)){this.pts[i]=Math.max(this.pts[i],Math.min(m.s|0,(Date.now()-this.at)/1000*900));(this.last||=['',''])[i]=m.b;this.to(1-i,{k:'b',b:m.b,s:this.pts[i]})}}}
 // Ballpark and Deep Cuts: both players answer the same question in secret, then both answers are shown.
-class QuizM extends Match{constructor(game,a,b){super(game,a,b);const n=game==='park'?PARK.Q.length:DEEP.BANK.length,s=new Set;while(s.size<(game==='park'?3:5))s.add(Math.random()*n|0);this.qs=[...s];this.n=-1;this.tot=[0,0];this.next()}
+class QuizM extends Match{constructor(game,a,b){super(game,a,b);if(game==='park'){const s=new Set;while(s.size<3)s.add(Math.random()*PARK.Q.length|0);this.qs=[...s]}else this.qs=DEEP.deal('live'+Math.random(),new Set(dives.now7()),5);this.n=-1;this.tot=[0,0];this.next()}
  get secs(){return this.game==='park'?50:25}
- data(){return{q:this.qs[this.n],n:this.n,of:this.qs.length,tot:this.tot,ms:this.ends-Date.now(),in:this.a.map(x=>x!=null)}}
- view(){return{q:this.qs[this.n],n:this.n,of:this.qs.length,tot:this.tot,in:this.a.map(x=>x!=null),rev:this.rev}}
+ get q(){return this.game==='park'?this.qs[this.n]:DEEP.q(this.qs[this.n])}
+ data(){return{q:this.q,n:this.n,of:this.qs.length,tot:this.tot,ms:this.ends-Date.now(),in:this.a.map(x=>x!=null)}}
+ view(){return{q:this.q,n:this.n,of:this.qs.length,tot:this.tot,in:this.a.map(x=>x!=null),rev:this.rev}}
  stop(){clearTimeout(this.tm)}
  next(){this.n++;this.a=[null,null];this.rev=null;this.ends=Date.now()+this.secs*1000;clearTimeout(this.tm);this.tm=setTimeout(()=>this.reveal(),this.secs*1000);if(this.n)[0,1].forEach(i=>this.to(i,{k:'ask',...this.data(i)}))}
- reveal(){if(this.done||this.rev)return;clearTimeout(this.tm);const pk=this.game==='park',it=pk?PARK.Q[this.qs[this.n]]:DEEP.BANK[this.qs[this.n]],s=this.a.map(v=>pk?(v==null?50:Math.min(50,PARK.off(v,it[2]))):(v==null?0:DEEP.depth(it,v)));s.forEach((v,i)=>this.tot[i]+=v);this.rev={v:pk?this.a:this.a.map(v=>v==null?null:DEEP.cap(it.a[v])),s};
-  [0,1].forEach(i=>this.to(i,{k:'rev',you:{v:this.rev.v[i],s:s[i]},them:{v:this.rev.v[1-i],s:s[1-i]},tot:[this.tot[i],this.tot[1-i]]}));this.show(true);
+ reveal(){if(this.done||this.rev)return;clearTimeout(this.tm);const pk=this.game==='park',it=pk?PARK.Q[this.qs[this.n]]:DEEP.get(this.qs[this.n]),s=this.a.map(v=>pk?(v==null?50:Math.min(50,PARK.off(v,it[2]))):(v==null?0:DEEP.show(it,v).pts*10));s.forEach((v,i)=>this.tot[i]+=v);this.rev={v:pk?this.a:this.a.map(v=>v==null?null:DEEP.show(it,v).name),s,...(pk?{}:{pearl:DEEP.pearl(this.qs[this.n])})};
+  [0,1].forEach(i=>this.to(i,{k:'rev',you:{v:this.rev.v[i],s:s[i]},them:{v:this.rev.v[1-i],s:s[1-i]},tot:[this.tot[i],this.tot[1-i]],pearl:this.rev.pearl}));this.show(true);
   this.tm=setTimeout(()=>{if(this.n+1<this.qs.length){this.next();return this.show(true)}const[a,b]=this.tot;this.end(Math.abs(a-b)<.005?-1:(pk?a<b:a>b)?0:1,'words')},TEST?120:6000)}
  line(i){const f=v=>this.game==='park'?`${(v/this.qs.length).toFixed(2)}×`:`${v.toLocaleString('en-US')} m`;return this.rev?`You ${f(this.tot[i])}, them ${f(this.tot[1-i])}.`:''}
- msg(i,m){if(m.k==='resign')return this.end(1-i,'resign');if(m.k!=='a'||this.a[i]!=null||this.rev)return;if(this.game==='park'){const v=+m.v;if(!(v>0)||!isFinite(v))return;this.a[i]=v}else{const j=DEEP.look(DEEP.BANK[this.qs[this.n]],String(m.v||'').slice(0,80));if(j<0)return this.to(i,{k:'no'});this.a[i]=j}this.to(i,{k:'ok'});this.to(1-i,{k:'theyin'});if(this.a.every(x=>x!=null))this.reveal()}}
+ msg(i,m){if(m.k==='resign')return this.end(1-i,'resign');if(m.k!=='a'||this.a[i]!=null||this.rev)return;if(this.game==='park'){const v=+m.v;if(!(v>0)||!isFinite(v))return;this.a[i]=v}else{const r=dives.judge(this.qs[this.n],String(m.v||'').slice(0,80));if(!r.ok)return this.to(i,{k:'no',near:r.near,why:r.why});this.a[i]=DEEP.find(this.qs[this.n],String(m.v).slice(0,80)).i}this.to(i,{k:'ok'});this.to(1-i,{k:'theyin'});if(this.a.every(x=>x!=null))this.reveal()}}
 class ParkM extends QuizM{constructor(a,b){super('park',a,b)}}class DeepM extends QuizM{constructor(a,b){super('deep',a,b)}}
 const KIND={chess:ChessM,spell:SpellM,blob:BlobM,park:ParkM,deep:DeepM};
 // Matches anyone can watch from the plaza.
@@ -79,12 +81,12 @@ function unwatch(s){if(s.eye){s.eye.eyes.delete(s);s.eye=null;lives()}}
 function watch(s,id){unwatch(s);const m=[...matches].find(m=>m.id===id);if(!m)return send(s,{t:'watchend',id,winner:'',late:true});if(s.match)return;m.eyes.add(s);s.eye=m;lives();send(s,{t:'watching',id,game:m.game,who:m.uid.map(u=>{const x=user(u);return x?pub(x):{name:'Someone'}}),v:m.view()})}
 // Challenges: one person asks another, and nothing starts until they say yes.
 const invites=new Map;
-function invite(s,uid,game,want){const no=x=>send(s,{t:'noinvite',x}),n=Date.now();if(!KIND[game]||s.match||uid===s.uid)return;if(n-(s.asked||0)<(TEST?0:4000))return no('Give them a second before asking again.');s.asked=n;const t=[...(conns.get(uid)||[])].filter(o=>!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid));if(!t.length)return no('They are not around right now.');if(t.some(o=>o.match))return no('They are in a match right now.');
+function invite(s,uid,game,want){const no=x=>send(s,{t:'noinvite',x}),n=Date.now();if(!KIND[game]||s.match||uid===s.uid)return;roomLeave(s);if(n-(s.asked||0)<(TEST?0:4000))return no('Give them a second before asking again.');s.asked=n;const t=[...(conns.get(uid)||[])].filter(o=>!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid));if(!t.length)return no('They are not around right now.');if(t.some(o=>o.match))return no('They are in a match right now.');
  leaveQ(s);dropInvites(s);if(game==='spell')s.want=C.FACTIONS.includes(want)?want:'vowel';const id=Math.random().toString(36).slice(2),v={from:s,uid,game,tm:setTimeout(()=>{invites.delete(id);no('No answer. Maybe next time.');tell(uid,{t:'uninvite',id})},45000)};invites.set(id,v);tell(uid,{t:'invite',id,game,by:pub(user(s.uid))});send(s,{t:'asked'})}
 const dropInvites=s=>{for(const[id,v]of invites)if(v.from===s){clearTimeout(v.tm);invites.delete(id);tell(v.uid,{t:'uninvite',id})}};
 function answer(s,id,yes,want){const v=invites.get(id);if(!v||v.uid!==s.uid)return send(s,{t:'noinvite',x:'That challenge has ended.'});clearTimeout(v.tm);invites.delete(id);tell(s.uid,{t:'uninvite',id});if(!yes)return send(v.from,{t:'noinvite',x:'They passed this time.'});if(v.from.readyState!==1||v.from.match||s.match)return send(s,{t:'noinvite',x:'They are already in a match.'});leaveQ(s);if(v.game==='spell')s.want=C.FACTIONS.includes(want)?want:'hard';const m=new KIND[v.game](v.from,s);if(v.from.play){v.from.match=m;v.from.seat=m.s.indexOf(v.from);v.from.play()}m.begin()}
 const leaveQ=s=>{for(const k in queues){const i=queues[k].indexOf(s);if(i>=0)queues[k].splice(i,1)}s.q=null};
-function queue(s,game,want){if(!queues[game]||s.match)return;leaveQ(s);if(game==='spell'){s.want=C.FACTIONS.includes(want)?want:'vowel'}const q=queues[game],i=q.findIndex(o=>o.uid!==s.uid&&!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid)&&o.readyState===1);if(i<0){q.push(s);s.q=game;send(s,{t:'waiting',game,online:conns.size});return}const o=q.splice(i,1)[0];o.q=null;new KIND[game](o,s).begin()}
+function queue(s,game,want){if(!queues[game]||s.match)return;roomLeave(s);leaveQ(s);if(game==='spell'){s.want=C.FACTIONS.includes(want)?want:'vowel'}const q=queues[game],i=q.findIndex(o=>o.uid!==s.uid&&!o.blocks.includes(s.uid)&&!s.blocks.includes(o.uid)&&o.readyState===1);if(i<0){q.push(s);s.q=game;send(s,{t:'waiting',game,online:conns.size});return}const o=q.splice(i,1)[0];o.q=null;new KIND[game](o,s).begin()}
 
 /* ---------- the test bot: lets the developer try live games alone ---------- */
 function testbot(game){const b={uid:'testbot',role:'player',readyState:1,bufferedAmount:0,blocks:[],want:pick(C.FACTIONS),send(){}};
@@ -93,7 +95,26 @@ function testbot(game){const b={uid:'testbot',role:'player',readyState:1,buffere
    if(game==='chess'){if((m.g.turn()==='w'?0:1)===i&&++busy>1){busy=0;const l=m.g.moves({verbose:true}),c=l.filter(x=>x.captured),v=pick(c.length&&Math.random()<.7?c:l);if(v)go({k:'mv',from:v.from,to:v.to})}}
    else if(game==='spell'){if(t%9===0)go({k:'guess',w:pick(ANSWERS)})}
    else if(game==='blob'){if(t%3===0){const x=Math.random()*6|0;for(let y=13;y>5;y--)if(grid[y*6+x]==='0'){grid[y*6+x]=String(1+Math.random()*4|0);break}if(grid.filter(c=>c!=='0').length>40)grid.fill('0');go({k:'b',b:grid.join(''),s:t*20})}if(t%22===0)go({k:'g',n:2+Math.random()*5|0})}
-   else if(m.a&&m.a[i]==null&&!m.rev&&++busy>4){busy=0;if(game==='park')go({k:'a',v:+(PARK.Q[m.qs[m.n]][2]*10**((Math.random()-.5)*1.4)).toPrecision(2)||1});else{const a=DEEP.BANK[m.qs[m.n]].a;go({k:'a',v:a[Math.random()*a.length*.7|0].split('/')[0]})}}},TEST?40:700)};return b}
+   else if(m.a&&m.a[i]==null&&!m.rev&&++busy>4){busy=0;if(game==='park')go({k:'a',v:+(PARK.Q[m.qs[m.n]][2]*10**((Math.random()-.5)*1.4)).toPrecision(2)||1});else{const r=dives.bot(m.qs[m.n],.6);if(r)go({k:'a',v:r.name})}}},TEST?40:700)};return b}
+/* ---------- Pass the urchin: two to eight people in a room with a four letter code ---------- */
+const rooms=new Map,CODE='BCDFGHJKLMNPQRSTVWXZ',SEATS=8,Q=TEST?.02:1;
+const roomOut=r=>({t:'room',code:r.code,open:r.open,host:r.who[0]?.uid,who:r.who.map(s=>{const u=user(s.uid);return u?pub(u):{uid:s.uid,name:'Someone'}}),g:r.g?.view()||null});
+const roomTell=(r,o)=>new Set([...r.who,...(r.seats||[])]).forEach(s=>s.room===r&&send(s,o));
+const roomAll=r=>roomTell(r,roomOut(r));
+const openRooms=()=>[...rooms.values()].filter(r=>r.open&&!r.g&&r.who.length<SEATS).slice(0,8).map(r=>({code:r.code,n:r.who.length,by:user(r.who[0].uid)?.name||'Someone'}));
+function roomLeave(s){const r=s.room;if(!r)return;s.room=null;const i=r.who.indexOf(s);if(i>=0)r.who.splice(i,1);if(r.g){const k=r.seats.indexOf(s);if(k>=0)r.g.drop(k)}if(!r.who.length){r.g?.stop();rooms.delete(r.code);return}roomAll(r)}
+function roomPlay(r){r.seats=[...r.who];r.t0=Date.now();const names=r.seats.map(s=>user(s.uid)?.name||'Someone'),qs=DEEP.deal('room'+Math.random(),new Set(dives.now7()),21).map(id=>({id,q:DEEP.q(id)}));
+ r.g=new Pass(names,qs,{quick:Q,on:v=>{roomTell(r,{t:'urchin',v,seats:r.seats.map(s=>s.uid),names});if(v.phase==='over'){const seats=r.seats,ms=Date.now()-r.t0,real=TEST||ms>45000;r.g=null;
+  seats.forEach((s,i)=>{if(r.who.includes(s)===false)return;const u=user(s.uid);if(!u)return;const won=i===v.win;let got=0,done=[];D.tx(()=>{u.state.plays.deep=(u.state.plays.deep||0)+1;if(real){got=pay(u,won?40+seats.length*10:25);done=progress(u,{game:'deep',won,dew:got,live:true});if(won)u.state.wins.deep=(u.state.wins.deep||0)+1}put(u)});send(s,{t:'urchinend',won,got,done,names,win:v.win,me:mine(user(u.id))});all({t:'player',p:pub(user(u.id))})})}}});
+ roomAll(r);r.g.start()}
+function room(s,m){const no=x=>send(s,{t:'roomno',x}),r=s.room,k=m.do;
+ if(k==='list')return send(s,{t:'rooms',list:openRooms()});if(k==='leave')return roomLeave(s);
+ if(k==='make'||k==='join'){if(s.match)return no('Finish your match first.');roomLeave(s);leaveQ(s);let q;if(k==='make'){if(rooms.size>200)return no('Too many rooms are open. Try again soon.');let c;do c=Array.from({length:4},()=>pick([...CODE])).join('');while(rooms.has(c));q={code:c,open:!!m.open,who:[],g:null};rooms.set(c,q)}
+  else{q=rooms.get(String(m.code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));if(!q)return no('No room with that code.');if(q.g)return no('They are in the middle of a game. Try again in a minute.');if(q.who.length>=SEATS||q.who.some(o=>o.uid===s.uid||o.blocks.includes(s.uid)||s.blocks.includes(o.uid)))return no('You cannot join that room.')}
+  q.who.push(s);s.room=q;return roomAll(q)}
+ if(!r)return no('That room has closed.');
+ if(k==='start'){if(r.who[0]!==s||r.g)return;if(r.who.length<2)return no('You need at least two people.');return roomPlay(r)}
+ if(k==='say'&&r.g){const i=r.seats.indexOf(s);if(i<0||r.g.phase!=='play'||r.g.turn!==i)return;const a=dives.judge(r.g.qs[r.g.k].id,String(m.a||'').slice(0,80));if(!a.ok)return send(s,{t:'urchinno',near:a.near,x:a.near?'':a.why||'Not on the list. Try another.'});const w=r.g.say(i,a);if(w)send(s,{t:'urchinno',x:w+'.'})}}
 const isDev=s=>{const u=user(s.uid);return u?.role==='admin'&&!!u.dev};
 function devMatch(s,game,want){if(!isDev(s)||!KIND[game]||s.match)return;leaveQ(s);dropInvites(s);s.want=C.FACTIONS.includes(want)?want:'vowel';const b=testbot(game),m=new KIND[game](s,b);b.match=m;b.seat=m.s.indexOf(b);b.play();m.begin()}
 function devInvite(s,game){if(!isDev(s)||!KIND[game])return;const b=testbot(game),id=Math.random().toString(36).slice(2);invites.set(id,{from:b,uid:s.uid,game,tm:setTimeout(()=>{invites.delete(id);tell(s.uid,{t:'uninvite',id})},45000)});tell(s.uid,{t:'invite',id,game,by:pub(user('testbot'))})}
@@ -114,12 +135,12 @@ function join(s,u){s.uid=u.id;s.role=u.role;s.blocks=u.blocks;s.alive=true;const
  let bucket=60,last=Date.now();
  s.on('pong',()=>s.alive=true);s.on('error',()=>{});
  s.on('message',raw=>{const n=Date.now();bucket=Math.min(60,bucket+(n-last)/1000*20);last=n;if(--bucket<0)return s.close(1008,'too fast');let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m!=='object')return;
-  try{if(m.t==='chat')talk(s,m.x);else if(m.t==='queue')queue(s,m.game,m.want);else if(m.t==='unqueue'){leaveQ(s);dropInvites(s)}else if(m.t==='invite')invite(s,String(m.uid),m.game,m.want);else if(m.t==='answer')answer(s,String(m.id),!!m.yes,m.want);else if(m.t==='devmatch')devMatch(s,m.game,m.want);else if(m.t==='devinvite')devInvite(s,m.game);else if(m.t==='devend'){if(s.match?.dev)s.match.end(m.won===null?-1:m.won?s.seat:1-s.seat,'words')}else if(m.t==='watch')watch(s,String(m.id));else if(m.t==='unwatch')unwatch(s);
+  try{if(m.t==='chat')talk(s,m.x);else if(m.t==='queue')queue(s,m.game,m.want);else if(m.t==='unqueue'){leaveQ(s);dropInvites(s)}else if(m.t==='room')room(s,m);else if(m.t==='invite')invite(s,String(m.uid),m.game,m.want);else if(m.t==='answer')answer(s,String(m.id),!!m.yes,m.want);else if(m.t==='devmatch')devMatch(s,m.game,m.want);else if(m.t==='devinvite')devInvite(s,m.game);else if(m.t==='devend'){if(s.match?.dev)s.match.end(m.won===null?-1:m.won?s.seat:1-s.seat,'words')}else if(m.t==='watch')watch(s,String(m.id));else if(m.t==='unwatch')unwatch(s);
    else if(m.t==='emote'){const k='emote-'+String(m.k).slice(0,20);if(n-(s.emo||0)<900)return;if(C.item(k)?.type==='emote'&&user(s.uid)?.state.own.includes(k)&&(s.emo=n))each(o=>{if(!o.blocks.includes(s.uid))send(o,{t:'emote',uid:s.uid,k:k.slice(6)})})}
    else if(m.t==='m'&&s.match&&s.match.id===m.id){const g=s.match;g.msg(s.seat,m);if(!g.done)g.show()}
    else if(m.t==='resume'){const g=[...matches].find(g=>g.id===m.id),i=g?g.uid.indexOf(s.uid):-1;if(i>=0&&!g.s[i])g.back(i,s);else if(!g)send(s,{t:'lost',id:m.id})}}catch(e){console.error('live',e)}});
- s.on('close',()=>{leaveQ(s);dropInvites(s);unwatch(s);if(s.match)s.match.left(s.seat);const set=conns.get(s.uid);set?.delete(s);if(set&&!set.size){conns.delete(s.uid);all({t:'out',uid:s.uid})}})}
+ s.on('close',()=>{roomLeave(s);leaveQ(s);dropInvites(s);unwatch(s);if(s.match)s.match.left(s.seat);const set=conns.get(s.uid);set?.delete(s);if(set&&!set.size){conns.delete(s.uid);all({t:'out',uid:s.uid})}})}
 const beat=setInterval(()=>each(s=>{if(!s.alive)return s.terminate();s.alive=false;s.ping()}),25000);beat.unref();
 return{busy:uid=>[...conns.get(uid)||[]].some(s=>s.match),count:()=>conns.size,all,tell,staff,store,chat,player:p=>all({t:'player',p}),war:warOut,blocks:(uid,b)=>conns.get(uid)?.forEach(s=>s.blocks=b),
  kick(uid,quiet,sess){conns.get(uid)?.forEach(s=>{if(sess&&s.sess!==sess)return;if(!quiet)send(s,{t:'kicked'});s.close(4001,'signed out')})},matches,
- stop(){clearInterval(beat);clearTimeout(warT);clearTimeout(lvT);for(const v of invites.values())clearTimeout(v.tm);for(const m of matches){m.done=true;m.stop?.();m.gone.forEach(clearTimeout);clearTimeout(m.shT)}each(s=>s.terminate());wss.close()}}};
+ stop(){clearInterval(beat);clearTimeout(warT);clearTimeout(lvT);for(const r of rooms.values()){r.g?.stop();for(const x of r.who)x.room=null}rooms.clear();for(const v of invites.values())clearTimeout(v.tm);for(const m of matches){m.done=true;m.stop?.();m.gone.forEach(clearTimeout);clearTimeout(m.shT)}each(s=>s.terminate());wss.close()}}};

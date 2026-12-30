@@ -59,7 +59,16 @@ Every game has a main long mode, a couple of quick ones, and (for five of them) 
 - Rules that need balancing live apart from the drawing so Node can run them: `bluff-data.js`, `plink-levels.js`, `spell-run.js` (class Fight), `chess-walk.js` (`fen`), `blob-school.js` (made by `tools/blob-school.js`). When changing numbers, simulate a few hundred runs first.
 - Bluffoon: guests act left to right; scoring returns a list of steps that the page plays back. Critics never make a hand unplayable, they make it score nothing.
 - `blob.js`: `plain` turns off sugar rush, used in live matches so both sides follow the same rules.
-- Extra modes for Spellbrawl, Ballpark, Deep Cuts and chess are separate files that add themselves to the game (`spell-run.js`, `ballpark-table.js`, `deep-trip.js`, `chess-walk.js`).
+- Extra modes for Spellbrawl, Ballpark, Deep Cuts and chess are separate files that add themselves to the game (`spell-run.js`, `ballpark-table.js`, `deep-trip.js`, `deep-urchin.js`, `chess-walk.js`).
+
+## Deep Cuts
+Modelled on Krillion's rules, with our own names, prompts and lists. Never copy another game's answer sheets, characters or art.
+- The answers stay on the server. `server/deep.js` holds the lists, matching, tiers and how dives are dealt; `server/dives.js` opens dives, checks answers and runs the daily; `server/deep-db.json` is built by `tools/deep/build.py` (see `tools/deep/SOURCES.md`). To add answers, edit `tools/deep/lists.txt` and rebuild.
+- Tiers: Surface 10, Decoy 15, Shallow 30, Uncommon 60, Deep cut 85, The pearl 100. One point is 10 m. Every prompt has exactly one pearl; a test checks it.
+- The daily dive is timed and marked on the server, one try, and leaving does not stop the clock. Today's prompts are refused everywhere else until you have finished.
+- Prompt ids (`animal`, `animal.bb`, `w-b-q`) and `EPOCH` must not change: past dives are rebuilt from them. New lists change future deals, so add them in batches.
+- Answers nobody has listed are counted in the `misses` table with no names, and shown to the admin under Dev, Status.
+- Pass the urchin: rules in `public/deep-pass.js`, run by the server for rooms and by the page against rivals. When it pops is never sent to anyone.
 
 ## Adding a game
 Create `public/<game>.js` that calls `Sky.register({id,name,blurb,about,modes,start})`, add its script tag to `public/index.html`, add its reward cap to `GAMES` in `server/index.js`, and render an orb (`o/<id>`) and a backdrop (`e/<id>`), with its three colours in `calm.css`. For live play, add a Match class in `server/live.js` and a `live()` function on the client.
