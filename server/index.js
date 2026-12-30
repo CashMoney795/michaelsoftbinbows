@@ -57,11 +57,15 @@ const OPS={
  equip(u,a){const i=C.item(a.id);if(!i||!u.state.own.includes(i.id))err('You do not own that');u.state.on[i.type]=i.id},
  treat(u){if(u.state.dew<C.TREAT)err('Not enough Dew');u.state.dew-=C.TREAT;u.state.given+=30;return()=>live.all({t:'party',by:pub(u)})},
  shout(u,a){const no=canTalk(u);if(no)err(no);if(D.setting('chat')==='closed')err('Chat is closed right now');if(u.state.dew<C.SHOUT)err('Not enough Dew');const r=F.check(a.text);if(!r.ok)err(r.why||'Write something first');const text=[...r.text].slice(0,60).join('');u.state.dew-=C.SHOUT;u.state.given+=10;const m=live.store(u,text);return()=>{live.all({t:'big',by:pub(u),x:text},u.id);live.chat(m)}},
- play(u,a){if(!GAMES[a.game])err('No such game');for(const[k,v]of tickets)if(v.uid===u.id)tickets.delete(k);const k=A.id();tickets.set(k,{uid:u.id,game:a.game,mode:String(a.mode||''),ch:String(a.ch||''),at:Date.now()});return{ticket:k}},
- result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const[max,min]=GAMES[k.game],sec=TEST||u.dev?1e9:(Date.now()-k.at)/1000,s=u.state,won=!!a.won&&sec>=min;
-  s.plays[k.game]=(s.plays[k.game]||0)+1;let n=Math.round(Math.max(0,Math.min(+a.dew||0,won?max:40)));if(sec<8)n=0;if(won){s.wins[k.game]=(s.wins[k.game]||0)+1;
+ play(u,a){if(!Object.hasOwn(GAMES,a.game))err('No such game');const s=u.state,mode=String(a.mode||''),key=a.game+'.'+mode;
+  // A long run can be left and picked up later, so remember how long was already played.
+  for(const[k,v]of tickets)if(v.uid===u.id){tickets.delete(k);const r=v.game+'.'+v.mode;if(Object.hasOwn(C.RUNS,r))s.runs[r]=Math.min(3600,Math.round((Date.now()-v.at)/1000+v.had))}
+  const run=Object.hasOwn(C.RUNS,key),had=run&&a.resume?s.runs[key]||0:0;if(run&&!a.resume)delete s.runs[key];const k=A.id();tickets.set(k,{uid:u.id,game:a.game,mode,ch:String(a.ch||''),at:Date.now(),had});return{ticket:k}},
+ result(u,a){const k=tickets.get(a.ticket);if(!k||k.uid!==u.id)err('That game is no longer open');tickets.delete(a.ticket);const key=k.game+'.'+k.mode,run=Object.hasOwn(C.RUNS,key)?C.RUNS[key]:null,[max,min]=run?[run[0],run[2]]:GAMES[k.game],low=run?run[1]:40,sec=TEST||u.dev?1e9:(Date.now()-k.at)/1000+k.had,s=u.state,won=!!a.won&&sec>=min;delete s.runs[key];if(sec>=8)C.record(s,a.prog);
+  s.plays[k.game]=(s.plays[k.game]||0)+1;let n=Math.round(Math.max(0,Math.min(+a.dew||0,won?max:Math.min(low,Math.max(40,sec/2)))));if(sec<8)n=0;if(won){s.wins[k.game]=(s.wins[k.game]||0)+1;
    if(k.game==='spell'&&k.mode==='pve'){if(C.FACTIONS.includes(k.ch))s.flags['f_'+k.ch]=true;else if(k.ch==='auto'&&C.FACTIONS.every(f=>s.flags['f_'+f]))s.flags.boss=true}
    if(k.game==='spell'&&k.mode==='pvp'&&C.FACTIONS.includes(k.ch)){s.war[k.ch]=(s.war[k.ch]||0)+1;if(!u.dev)addWar(k.ch,1)}
+   if(run&&(k.game!=='blob'||k.mode==='tower'&&C.RIVALS.every(r=>s.prog['blob.t'+r])))s.flags['run_'+k.game]=true;
    const f=FLAG[k.game];if(f&&a.flag===f&&(f!=='chess'||['orin','abyssa','moss'].includes(k.ch))&&(f!=='blob'||k.mode==='pvp'))s.flags[f]=true}
   // Which rival was beaten. The page may only name one of the eight, and chess and rival modes must match who was picked.
   if(won&&C.RIVALS.includes(a.foe)&&(!C.RIVALS.includes(k.ch)||k.ch===a.foe))s.rivals[a.foe]=(s.rivals[a.foe]||0)+1;
