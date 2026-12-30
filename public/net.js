@@ -25,6 +25,7 @@ function hear(m){switch(m.t){
  case'rate':N.rate=m.rate;fire('rate');break;case'cleared':fire('cleared');break;case'lives':N.lives=m.list;fire('lives');break;case'emote':fire('emote',m);break;case'invite':fire('invite',m);break;case'uninvite':fire('uninvite',m.id);break;
  case'noinvite':{const f=finding;if(f?.how){finding=null;f.no?.(m.x)}else fire('note',m.x);break}
  case'watching':case'view':case'watchend':fire('watch',m);break;
+ case'room':case'roomno':case'rooms':case'urchin':case'urchinno':case'urchinend':fire('room',m);break;
  case'waiting':finding?.waiting?.(m);break;
  case'match':if(M&&M.id===m.id){M.hear?.({k:'again',data:m.data});break}{const f=finding;finding=null;M={id:m.id,seat:m.seat,opp:m.opp,data:m.data,send:o=>N.send({t:'m',id:m.id,...o}),hear:null,q:[],on(fn){this.hear=fn;this.q.splice(0).forEach(fn)},leave(){if(M===this){this.send({k:'resign'});M=null}}};f?.found(M)}break;
  case'm':if(M&&M.id===m.id)M.hear?M.hear(m):M.q.push(m);break;

@@ -1,6 +1,6 @@
 // Skylobby server: pages, accounts, the economy, moderation. Live chat and matches are in live.js.
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
-const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),DEEP=require('../public/deep-data.js'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live'),Dev=require('./dev');
+const A=require('./auth'),F=require('./filter'),mail=require('./mail'),PARK=require('../public/ballpark-data.js'),Dives=require('./dives'),C=require('../public/catalog.js'),openDb=require('./db'),Live=require('./live'),Dev=require('./dev');
 const TEST=!!process.env.SKY_TEST,DAY=864e5;
 // Accounts must live on a permanent disk. On Railway that means an attached volume, so use it wherever it was mounted,
 // and if there is none, say so and refuse new accounts instead of losing them at the next restart.
@@ -11,7 +11,7 @@ const D=openDb(ST.dir),PROD=process.env.NODE_ENV==='production';
 const site=()=>(process.env.PUBLIC_URL||'http://localhost:'+(process.env.PORT||3000)).replace(/\/$/,'');
 const err=(m,status=400)=>{throw Object.assign(new Error(m),{status,say:true})};
 const lim={// A whole school can share one address, so per-address limits are roomy and per-account limits are tight.
-ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new A.Limit(TEST?1e6:150,9e5),login:new A.Limit(TEST?50:12,9e5),forgotIp:new A.Limit(30,36e5),mail:new A.Limit(5,36e5),op:new A.Limit(TEST?1e6:120,6e4),key:new A.Limit(5,36e5),report:new A.Limit(12,36e5),code:new A.Limit(TEST?1e6:120,6e5),oops:new A.Limit(20,6e5)};
+ip:new A.Limit(TEST?1e6:3000,6e4),sign:new A.Limit(TEST?1e6:60,36e5),loginIp:new A.Limit(TEST?1e6:150,9e5),login:new A.Limit(TEST?50:12,9e5),forgotIp:new A.Limit(30,36e5),mail:new A.Limit(5,36e5),op:new A.Limit(TEST?1e6:120,6e4),key:new A.Limit(5,36e5),report:new A.Limit(12,36e5),code:new A.Limit(TEST?1e6:120,6e5),deep:new A.Limit(TEST?1e6:600,6e4),oops:new A.Limit(20,6e5)};
 
 /* ---------- people ---------- */
 // The developer's sparring partner: a real row, permanently banned so nobody can ever sign in as it.
@@ -48,10 +48,10 @@ function progress(u,{game,won,dew=0,live,puzzle}){const s=u.state,d=today(),done
 const board=(game,uid)=>{const d=today(),rows=D.all('SELECT p.uid,p.score,u.name FROM puzzles p JOIN users u ON u.id=p.uid WHERE p.day=? AND p.game=? AND u.banned<? ORDER BY p.score DESC,p.at LIMIT 200',d,game,Date.now()),i=rows.findIndex(r=>r.uid===uid);return{top:rows.slice(0,10),rank:i<0?0:i+1,of:rows.length,mine:i<0?null:rows[i].score}};
 const OPS={
  // One try each a day. The server marks the answers itself.
- puzzle(u,a){const d=today();if(!['park','deep'].includes(a.game))err('No such puzzle');if(!u.dev&&D.get('SELECT 1 x FROM puzzles WHERE day=? AND game=? AND uid=?',d,a.game,u.id))err('You already did this one today');const v=Array.isArray(a.answers)?a.answers:[];let score;
-  if(a.game==='park')score=-Math.round(C.daily(d,'park',PARK.Q.length,3).reduce((n,i,k)=>{const g=+v[k];return n+(g>0&&isFinite(g)?Math.min(50,PARK.off(g,PARK.Q[i][2])):50)},0)/3*100);
-  else score=C.daily(d,'deep',DEEP.BANK.length,7).reduce((n,i,k)=>{const b=DEEP.BANK[i],j=typeof v[k]==='string'?DEEP.look(b,v[k].slice(0,80)):-1;return n+(j<0?0:DEEP.depth(b,j))},0);
+ puzzle(u,a){const d=today();if(a.game!=='park')err('No such puzzle');if(!u.dev&&D.get('SELECT 1 x FROM puzzles WHERE day=? AND game=? AND uid=?',d,a.game,u.id))err('You already did this one today');const v=Array.isArray(a.answers)?a.answers:[];let score;
+  score=-Math.round(C.daily(d,'park',PARK.Q.length,3).reduce((n,i,k)=>{const g=+v[k];return n+(g>0&&isFinite(g)?Math.min(50,PARK.off(g,PARK.Q[i][2])):50)},0)/3*100);
   if(!u.dev)D.run('INSERT INTO puzzles VALUES(?,?,?,?,?)',d,a.game,u.id,score,Date.now());u.state.dew+=40;return{got:40,score,done:progress(u,{game:a.game,puzzle:true}),board:board(a.game,u.id)}},
+ dive(u,a){return dives.dive(u,a)},
  boards(u){return{park:board('park',u.id),deep:board('deep',u.id)}},
  buy(u,a){const i=C.item(a.id),s=u.state;if(!i||i.earn||!(i.price>0))err('That is not for sale');if(s.own.includes(i.id))err('You already own that');if(s.dew<i.price)err('Not enough Dew');s.dew-=i.price;s.own.push(i.id);s.on[i.type]=i.id},
  equip(u,a){const i=C.item(a.id);if(!i||!u.state.own.includes(i.id))err('You do not own that');u.state.on[i.type]=i.id},
@@ -101,6 +101,8 @@ const API={
  async reset(b,req,res){goodPw(b.password);if(!lim.loginIp.hit(req.ip))err('Too many tries',429);const h=await A.hash(b.password),u=spend(b.token,'reset');D.run('UPDATE users SET pw=?,verified=1 WHERE id=?',h,u.id);D.run('DELETE FROM sessions WHERE uid=?',u.id);live.kick(u.id,true);if(u.banned>Date.now())err('This account is banned',403);login(res,u);return mine(user(u.id))},
  verify(b){const u=spend(b.token,'verify');D.run('UPDATE users SET verified=1 WHERE id=?',u.id);live.tell(u.id,{t:'me'});return{}},
  me(b,req){return req.user?mine(req.user):{guest:true,invite:!!dev.cfg().invite}},
+ // Deep Cuts: opening dives and checking answers. The lists never leave the server until a prompt is over.
+ deep:(b,req)=>dives.ask(b,req),
  // Pages report their own crashes here, for the developer tab.
  oops(b,req){if(lim.oops.hit(req.ip))dev.oops(req.user?.name||'Guest',b);return{}}};
 const AUTHED={
@@ -133,14 +135,15 @@ const server=http.createServer(async(req,res)=>{for(const k in HEAD)res.setHeade
   const b=await read(req);req.user=byToken(cookie(req));const[,,a,x]=p.split('/'),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k||'');
   if(!x&&has(API,a))return json(200,await API[a](b,req,res));const u=req.user;if(!u)return json(401,{error:'Sign in first',signedOut:true});if(!lim.op.hit(u.id))return json(429,{error:'Slow down a little.'});
   if(!x&&has(AUTHED,a))return json(200,await AUTHED[a](b,u,req,res));
-  if(a==='op'&&has(OPS,x)){let r;try{const own=u.state.own.length;r=D.tx(()=>{const q=OPS[x](u,b);put(u);return q});const extra=typeof r==='function'?(r(),{}):r||{};if(x!=='play'&&x!=='boards')live.player(pub(u));if(x==='block'||x==='unblock')live.blocks(u.id,u.blocks);if(x==='result'&&u.state.war)live.war();return json(200,{...extra,earned:x==='result'?u.state.own.slice(own):[],me:mine(u)})}catch(e){if(e.say)return json(e.status,{error:e.message,me:mine(user(u.id))});throw e}}
+  if(a==='op'&&has(OPS,x)){let r;try{const own=u.state.own.length;r=D.tx(()=>{const q=OPS[x](u,b);put(u);return q});const extra=typeof r==='function'?(r(),{}):r||{};if(x!=='play'&&x!=='boards'&&(x!=='dive'||extra.got))live.player(pub(u));if(x==='block'||x==='unblock')live.blocks(u.id,u.blocks);if(x==='result'&&u.state.war)live.war();return json(200,{...extra,earned:x==='result'?u.state.own.slice(own):[],me:mine(u)})}catch(e){if(e.say)return json(e.status,{error:e.message,me:mine(user(u.id))});throw e}}
   if(a==='mod'&&has(MOD,x)){if(!RANK[u.role])return json(403,{error:'Not allowed'});return json(200,MOD[x](u,b)||{})}
   if(a==='dev'&&has(dev.DEV,x)){if(u.role!=='admin')return json(403,{error:'Not allowed'});return json(200,D.tx(()=>dev.DEV[x](u,b))||{})}
   json(404,{error:'No such thing'})}
  catch(e){if(!e.status)console.error(e);if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'Something broke on our side. Try again.'})}});
 server.headersTimeout=15000;server.requestTimeout=20000;
-const live=Live({rate:()=>dev.cfg().rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,DEEP,log,TEST,sha:A.sha});
-const dev=Dev({war,D,C,user,put,pub,mine,live,log,err,F,ST,mail,TODAY:today});
+const dives=Dives({D,C,TEST,err,today,progress,board,user,limit:lim.deep});
+const live=Live({rate:()=>dev.cfg().rate,server,D,C,F,user,put,pub,mine,canTalk,byToken,cookie,sameSite,war,addWar,pay,progress,PARK,dives,log,TEST,sha:A.sha});
+const dev=Dev({missing:()=>dives.missing(),war,D,C,user,put,pub,mine,live,log,err,F,ST,mail,TODAY:today});
 D.tidy();const tt=setInterval(()=>{try{D.tidy()}catch(e){console.error('tidy',e)}},6*36e5);tt.unref();
 return{server,D,live,safe:ST.safe,stop:()=>new Promise(r=>{clearInterval(tt);live.stop();server.close(()=>{D.close();r()});server.closeAllConnections?.()})}}
 module.exports=create;create.storage=storage;
