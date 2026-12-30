@@ -52,5 +52,14 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 Eight characters in `public/cast.js`, each with a skill from 0 to 1 and their own lines. `C.RIVALS` in `catalog.js` must list the same ids. A mode with `rival:true` opens character select, `api.bot()` returns whoever was picked, and `api.quip('good' | 'bad' | 'up')` or `api.quip('any sentence')` makes them talk. Use their skill to set how well they play.
 Chess coaches are in `coach.js`: an engine finds the facts, that file words them. Chess puzzles in `mates.js` come from `tools/mates.js`, and a test proves each one has a single answer.
 
+## Depth: long modes and records
+Every game has a main long mode, a couple of quick ones, and (for five of them) live play. Design rule: each decision should trade one good thing for another, threats are shown before they happen, and nothing is explained that can be learned by doing.
+- `C.RUNS` in `catalog.js` lists the long modes with their pay and shortest winning time. A mode with `run:true` can be left and resumed: the page keeps it with `api.keep(data)` / `api.kept()`, and the server remembers how long was already played (`state.runs`).
+- `api.rec('key', n)` saves a personal best (`state.prog['game.key']`, only ever goes up, never pays Dew). `best:S=>'...'` on a mode shows it on the game's page. `api.finish({next:{ch,label},again})` sets the buttons at the end.
+- Rules that need balancing live apart from the drawing so Node can run them: `bluff-data.js`, `plink-levels.js`, `spell-run.js` (class Fight), `chess-walk.js` (`fen`), `blob-school.js` (made by `tools/blob-school.js`). When changing numbers, simulate a few hundred runs first.
+- Bluffoon: guests act left to right; scoring returns a list of steps that the page plays back. Critics never make a hand unplayable, they make it score nothing.
+- `blob.js`: `plain` turns off sugar rush, used in live matches so both sides follow the same rules.
+- Extra modes for Spellbrawl, Ballpark, Deep Cuts and chess are separate files that add themselves to the game (`spell-run.js`, `ballpark-table.js`, `deep-trip.js`, `chess-walk.js`).
+
 ## Adding a game
 Create `public/<game>.js` that calls `Sky.register({id,name,blurb,about,modes,start})`, add its script tag to `public/index.html`, add its reward cap to `GAMES` in `server/index.js`, and render an orb (`o/<id>`) and a backdrop (`e/<id>`), with its three colours in `calm.css`. For live play, add a Match class in `server/live.js` and a `live()` function on the client.
