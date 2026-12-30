@@ -32,16 +32,20 @@ A Frutiger Aero browser arcade for high schoolers: a social hub (plaza, shop, bu
 - No bots in the lobby, chat or leaderboard, ever. Computer rivals exist only inside single player games.
 
 ## Look
-Everything you see is a 3D render, not drawn shapes. The Blender scripts are in `tools/art/` (`pip install bpy pillow`, Python 3.13) and the results live in `public/art/`:
-`b` buddy parts and characters, `c` chess pieces, `d` game worlds, `i` islands on the game menus, `k` Plinkadilly, `m` Blob Mob, `p` pedestals, `r` Reel Cousins, `s` lobby themes (plus `-s` thumbnails), `u` icons, `w` stage scenery and the lobby deck. A name ending `-a` is the animated version of the same picture.
+**One calm scene, one accent colour, one hero on every screen.** Simple to look at, detailed up close. The owner asked for this after an earlier version was too busy, so check new work against it: empty middle, detail low and to the sides, no boxes inside boxes, colour only on the thing you most likely want.
+- Everything is a 3D render, except Spellbrawl's flat ink scene, which is SVG in `stage.js`. The Blender scripts are in `tools/art/` (`pip install bpy pillow`, Python 3.13) and the results in `public/art/`: `b` buddy parts and characters, `c` chess pieces, `e` game backdrops, `k` Plinkadilly, `m` Blob Mob, `o` the game orbs, `p` pedestals, `r` Reel Cousins, `s` lobby themes (plus `-s` thumbnails), `u` icons, `w` stage scenery and the deck. `-a` is the animated version of a picture.
+- **Orbs**: every game is a small moving world in a glass orb (`orbs.py`). `o/<id>` is the big one, `-s` the lobby size, `-0` a still for slow computers and reduced motion.
+- **Backdrops** (`calmw.py`): one hue each, open centre. Reel Cousins is Frutiger Aero underwater, Spellbrawl is Frutiger Metro ink on white, Ballpark is DORFic white and orange, Plinkadilly is Aero sunshine, Deep Cuts is Dark Aero, Blob Mob is candy gel, Bluffoon is a velvet theatre, Check, Please is Technozen.
+- **Colours**: each game sets only `--ac`, `--ac2` and `--on` in `calm.css` under `[data-g=...]`. The main button always uses the accent.
+- **Type**: Hind everywhere, in three weights. No other typefaces.
+- **Layout**: a side rail (bottom bar on phones), the lobby with everyone on the deck and the orbs on the glass curve, one full page per game (`VIEWS.game`), and the same frame around every game: back, name, chat on the left, your status on the right, you and your rival either side.
 - **Nobody has a face.** Not buddies, rivals, suns, blobs or chess pieces. Mood is shown by how they stand and move. The `face` slot is eyewear; its item ids are old and must stay.
-- Buddies: `b/t-<finish>` is the body, `b/o-<finish>` the head, `b/t-<finish>-yay` arms up. They share one frame (viewBox -10 -30 120 140) with cut-outs, so layers line up. Eyewear and hats move with the head. Wings, cape and jetpack sit behind.
-- `buddy(p, mood, 'class="bod"')` gives the big moving version. Without `bod` (chat, small lists) it uses stills. Animated pieces are listed in `MOVING` in `catalog.js`.
+- Buddies: `b/t-<finish>` is the body, `b/o-<finish>` the head, `b/t-<finish>-yay` arms up. They share one frame (viewBox -10 -30 120 140) with cut-outs, so layers line up. Wings, cape and jetpack sit behind. `buddy(p, mood, 'class="bod"')` gives the big moving version; without `bod` it uses stills. Animated pieces are listed in `MOVING` in `catalog.js`.
 - Cosmetics: rank comes from the price (`CATALOG.rank`). `SETS` are outfits; owning all of one earns its title. Nothing is ever limited in time or random: a price is always shown before buying.
-- CSS order: `style.css` (base), `look.css` (materials per game), `aero.css` (layout and the current look). Leaf corners (`--leaf`) are the signature shape: two soft corners, two crisp ones. Type is Hind, plus one display face per game (`--gf`).
-- Playing hides the dock and folds chat behind a button. `stage.js` holds the moving scenery for each game (`SETS`) and `Stage.fly`, `Stage.hit`, `Stage.shake`, which games reach as `api.stage`. You stand on the left, your rival or helper on the right; both hide below 1081px.
-- Render something new in the same materials instead of drawing it by hand. If a picture changes but keeps its name, raise `V` in `buddy.js` and the `?2` in `index.html` and `look.css`, because pictures are cached for a week.
-- `air.js` draws the drifting things on one canvas at half speed. Never put a CSS filter on a canvas that redraws. Scenery only animates `transform` and `opacity`. Respect reduced motion, and the `lite` class the page adds on slow computers.
+- CSS order: `style.css` (base), `look.css` (game parts), `aero.css` (buddy motion, shop structure), `calm.css` (layout, colours and the current look; put new rules here).
+- `stage.js` holds each game's one or two moving things (`SETS`) and `Stage.fly`, `Stage.hit`, `Stage.shake`, which games reach as `api.stage`.
+- If a picture changes but keeps its name, raise `V` in `buddy.js` and the `?3` in `index.html` and the CSS, because pictures are cached for a week.
+- `air.js` draws a few drifting things on one canvas at half speed. Never put a CSS filter on a canvas that redraws. Scenery only animates `transform` and `opacity`. Respect reduced motion, and the `lite` class the page adds on slow computers.
 - Check at 1360px, 700px and 375px wide.
 
 ## The rivals
@@ -49,4 +53,4 @@ Eight characters in `public/cast.js`, each with a skill from 0 to 1 and their ow
 Chess coaches are in `coach.js`: an engine finds the facts, that file words them. Chess puzzles in `mates.js` come from `tools/mates.js`, and a test proves each one has a single answer.
 
 ## Adding a game
-Create `public/<game>.js` that calls `Sky.register({id,name,blurb,about,modes,start})`, add its script tag to `public/index.html`, add its reward cap to `GAMES` in `server/index.js`, and render an island (`i/<id>`) and a world (`d/<id>`). For live play, add a Match class in `server/live.js` and a `live()` function on the client.
+Create `public/<game>.js` that calls `Sky.register({id,name,blurb,about,modes,start})`, add its script tag to `public/index.html`, add its reward cap to `GAMES` in `server/index.js`, and render an orb (`o/<id>`) and a backdrop (`e/<id>`), with its three colours in `calm.css`. For live play, add a Match class in `server/live.js` and a `live()` function on the client.
