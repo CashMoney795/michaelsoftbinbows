@@ -1,6 +1,6 @@
 // Buddies: glass figures with no faces. Head and body are separate 3D renders on one canvas, so they move apart, and the fancy pieces are little animated pictures.
 {
-const V=2,art=n=>`art/${n}.webp?${V}`;
+const V=3,art=n=>`art/${n}.webp?${V}`;
 const FR='x="-10" y="-30" width="120" height="140"',lay=n=>`<image href="${art(n)}" ${FR}/>`;
 const keys=t=>CATALOG.ITEMS.filter(i=>i.type===t).map(i=>i.key),FACES=keys('face'),HATS=keys('hat'),PROPS=keys('prop'),COLORS=keys('color'),MOVING=CATALOG.MOVING;
 const BACK=['wings','cape','jetpack'],HANG=['balloon','lantern','plane','jelly','koi','dolphin'];
