@@ -12,13 +12,16 @@ def key(s):return clean(s).replace(' ','')
 # Words that must never show up on a list for teenagers.
 # (the list itself comes from the better-profanity package, so it is not kept in this repository)
 FINE=set(open(f'{HERE}/fine.txt').read().split())
-BAD={w.strip()for w in open(DB+'/bp/better_profanity/profanity_wordlist.txt')if' 'not in w.strip()and'*'not in w}|set(json.load(open(DB+'/corp/data/words/expletives.json'))['expletives'])|set('negro negroes squaw gypsy slave slaves concentration gestapo holocaust klansman rapist molester pedophile paedophile incest eunuch castrato harlot hooker prostitute courtesan strumpet gigolo pimp stripper bordello brothel condom viagra quaalude quaaludes heroin cocaine meth marijuana cannabis hashish crack bong opium ecstasy lsd coolie darky papoose halfbreed redskin injun wop dago cretin mongoloid spastic cripple lynch swastika fuehrer fuhrer fascist terrorist jihad noose masochist sadist fetish dildo cialis tosser wanker bugger sodomite pederast catamite onanist zoophile necrophile'.split())
+BAD={w.strip()for w in open(DB+'/bp/better_profanity/profanity_wordlist.txt')if' 'not in w.strip()and'*'not in w}|set(json.load(open(DB+'/corp/data/words/expletives.json'))['expletives'])|set('marihuana prostitution pissed fecal obscene negro negroes squaw gypsy slave slaves concentration gestapo holocaust klansman rapist molester pedophile paedophile incest eunuch castrato harlot hooker prostitute courtesan strumpet gigolo pimp stripper bordello brothel condom viagra quaalude quaaludes heroin cocaine meth marijuana cannabis hashish crack bong opium ecstasy lsd coolie darky papoose halfbreed redskin injun wop dago cretin mongoloid spastic cripple lynch swastika fuehrer fuhrer fascist terrorist jihad noose masochist sadist fetish dildo cialis tosser wanker bugger sodomite pederast catamite onanist zoophile necrophile'.split())
 BAD={re.sub('[^a-z]','',w)for w in BAD}-FINE-{''}
 LONGBAD=tuple(w for w in BAD if len(w)>=5)
-def ok(s):
+PHRASE={'moby dick','moby dick or the whale','philip k dick','dick van dyke','dick and jane','dick tracy'}
+def ok(s,long=False):
     c=clean(s);w=c.split()
+    if c in PHRASE:return True
+    if re.search(r'\bsex(y|ier|iest|o|ing|ed|ist|less|es|appeal|ify|cam|ual\w*)?\b(?<!battle of the sexes)|strip ?tease|strip (club|poker|show)|sexmoan|sextro|sexorc|erotik|\borg(y|ies)\b|\blust\w*|boobies|\bvodka(?! sauce)|\bbong\b|topless|playboy|penthouse|hustler|escort girl|milf',c):return False
     if any(x.startswith(y)for x in w for y in LONGBAD):return False
-    return bool(c) and len(c)<=34 and len(w)<=5 and not any(x in BAD or x.rstrip('s') in BAD for x in w) and not re.search(r'nigg|fuck|shit\b|cunt|rape(?!see)|whore|slut|porn|nazi|hitler|orgasm|penis|vagina|genital|faeces|negro\b|suicid|erotic|sexual',c)
+    return bool(c) and len(c)<=(46 if long else 34) and len(w)<=(9 if long else 5) and not any(x in BAD or x.rstrip('s') in BAD for x in w) and not re.search(r'nigg|fuck|shit\b|cunt|rape(?!see)|whore|slut|porn|nazi|hitler|orgasm|penis|vagina|genital|phall|scrot|vulv|clitor|testic|\banus|faeces|negro\b|suicid|erotic|sexual',c)
 wnn=lambda *a,d=99:[x for o in a for v in hypo(o,d).values() for x in ['='.join(v)]]
 def W(word,pat='',d=99):
     f=find(word,pat);assert f,(word,pat);return wnn(f[0],d=d)
@@ -100,11 +103,12 @@ JUNK=set('jack runner kiss split separate wrap laundry flatwork bottom shell lau
 TIER=[10,15,30,60,85,100]
 def names(s):return[clean(x)for x in s.split('=')if clean(x)]
 sets={}
-for l in open(HERE+'/lists.txt'):
+UNION={'videogame':'+videogame','boardgame':'+boardgame','city':'+city'}
+for l in[x for f in('lists','lists2','lists3')for x in open(f'{HERE}/{f}.txt')]:
     l=l.rstrip('\n')
     if not l or l[0]=='#':continue
-    r=l.split('|');r+=['']*(10-len(r));sid,th,q,drop=r[:4];ent=[]
-    for t,f in zip(TIER,r[4:]):
+    r=l.split('|');r+=['']*(11-len(r));assert r[0]not in sets,r[0];UNION.update({r[0]:r[10]}if r[10]else{});sid,th,q,drop=r[:4];ent=[]
+    for t,f in zip(TIER,r[4:10]):
         for x in f.split(','):
             if x.strip():ent.append([t,names(x)])
     sets[sid]={'t':th,'q':q,'x':[x for x in drop.split(',')if x],'e':ent}
@@ -185,11 +189,37 @@ for w in top_n_list('en',250000):
 inw=set(words);rest=[w for w in sorted(wl)if w not in inw and len(w)>3 and ok(w)and not(w in proper and w not in lowerw)]
 lemma=[w for w in words if w in wl]
 print('words',len(words),'+',len(rest))
+
+# ---- the big lists and the word lists, best known first. Points come from the place on the list, in server/deep.js.
+import big,more
+ALLW=words+rest
+BIG=big.sets(ok,clean,Z,S,I,hypo,find,RAWI,ALLW)
+LOOSE={k:BIG.pop(k)for k in list(BIG)if k[0]=='+'}
+LOOSE['+hero']=[[clean(x)]for x in json.load(open(DB+'/n-superheroes/package/superheroes.json'))];UNION['superhero']='+hero'
+BIG.update(more.sets(ok,clean,Z,S,I,hypo,find,RAWI,ALLW,{'adj':ADJ,'verb':VERB},{w for w in proper if w not in lowerw}))
+for a in[a for a in BIG if a in out]:print('   id taken, now',a+'2');BIG[a+'2']=BIG.pop(a)
+# lists that also take every answer from another list
+def rowsof(i):return LOOSE[i]if i in LOOSE else[r[1]for r in out[i][1]]if i in out else BIG[i]['rows']
+for sid,us in UNION.items():
+    s,rows,cur=out[sid];seen={key(n)for r in rows for n in r[1]}
+    for u in us.split(','):
+        u=u.strip()
+        if not u:continue
+        try:R=list(rowsof(u))
+        except KeyError:print('   no list called',u,'for',sid);continue
+        for ns in R:
+            if any(key(n)in seen or key(n)+'s'in seen or key(n).rstrip('s')in seen for n in ns):continue
+            ns=[n for n in ns if ok(n,True)]
+            if ns:rows.append([85,ns]);seen|={key(n)for n in ns}
 J={'sets':{},'words':' '.join(words),'rare':' '.join(rest)}
 tot=0
 for sid,(s,rows,cur)in out.items():
     c={t:sum(r[0]==t for r in rows)for t in TIER};tot+=len(rows)
     print(f"{sid:14}{len(rows):6} hand {cur:4}",c)
     # h: how many of the 85 point answers were ranked by hand (they come first)
-    J['sets'][sid]={'t':s['t'],'q':s['q'],'x':s['x'],'h':sum(r[0]==85 for r in rows[:cur]),'a':{str(t):'|'.join('='.join(r[1])for r in rows if r[0]==t)for t in TIER}}
-print('answers',tot);json.dump(J,open(HERE+'/../../server/deep-db.json','w'),separators=(',',':'),ensure_ascii=True)
+    J['sets'][sid]={'t':s['t'],'q':s['q'],'x':s['x'],'n':len(rows),'h':sum(r[0]==85 for r in rows[:cur]),'a':{str(t):'|'.join('='.join(r[1])for r in rows if r[0]==t)for t in TIER}}
+for sid,b in BIG.items():
+    tot+=len(b['rows']);d=[clean(x)for x in b['clever'].split(',')if x];c=[i for i,r in enumerate(b['rows'])if r[0]in d or any(x in r for x in d)]
+    print(f"{sid:18}{len(b['rows']):6}",', '.join(r[0]for r in b['rows'][:4]),'...',', '.join(r[0]for r in b['rows'][40:43]),'...',', '.join(r[0]for r in b['rows'][-2:]))
+    J['sets'][sid]={'t':b['t'],'q':b['q'],'x':b['x'],'n':len(b['rows']),**({'f':1}if b['letter']else{}),**({'z':1}if b.get('exact')else{}),**({'c':c}if c else{}),'l':'|'.join('='.join(r)for r in b['rows'])}
+print('lists',len(J['sets']),'answers',tot);json.dump(J,open(HERE+'/../../server/deep-db.json','w'),separators=(',',':'),ensure_ascii=True)

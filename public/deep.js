@@ -54,7 +54,7 @@ function pickTheme(el,api,open){home().then(h=>{const got=t=>api.rec('t'+t);cons
 Sky.register({id:'deep',name:'Deep Cuts',blurb:'The rarer your answer, the deeper you dive.',about:'Name anything that fits the prompt. The obvious answers barely break the surface. The ones nobody thinks of take you to the bottom.',
 modes:[{id:'daily',own:true,acct:'The daily dive needs an account, so your depth can go on the board.',name:'Daily dive',blurb:'Seven prompts, the same for everyone. One try.',best:S=>S.prog['deep.day']?`Deepest: ${S.prog['deep.day'].toLocaleString()} m in ${S.prog['deep.days']||1} dive${S.prog['deep.days']>1?'s':''}`:''},
  {id:'free',name:'Endless dives',blurb:'As many as you like, and every past daily.',best:S=>S.prog['deep.dive']?`${S.prog['deep.dive']} finished. Deepest: ${(S.prog['deep.best']||0).toLocaleString()} m`:''},
- {id:'theme',name:'Theme dives',blurb:'Animals, food, places, words. 140 chapters.'},
+ {id:'theme',name:'Theme dives',blurb:'Twelve themes, from movies and music to wild animals. 498 chapters.'},
  {id:'pass',own:true,name:'Pass the urchin',blurb:'Answer fast and pass it on before it pops. Up to eight friends.'},
  {id:'pvp',rival:true,ask:'Who is diving with you?',name:'Race to the bottom',blurb:'Same prompts as a rival. Deepest diver wins.'}],
 start(el,mode,api,ch=''){ch=String(ch||'');api.stage.depth(.5);
