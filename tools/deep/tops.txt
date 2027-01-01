@@ -1,0 +1,277 @@
+wn-primate|monkey,gorilla,chimpanzee,orangutan,baboon,lemur,gibbon,bonobo,mandrill,spider monkey,howler monkey,marmoset,tamarin,macaque,capuchin,proboscis monkey,bush baby,slow loris,tarsier,aye aye
+wn-rodent|mouse,rat,squirrel,hamster,guinea pig,beaver,chipmunk,gerbil,groundhog,prairie dog,porcupine,capybara,chinchilla,gopher,muskrat,vole,flying squirrel,nutria,lemming,dormouse,jerboa,woodchuck
+wn-feline|lion,tiger,cheetah,leopard,house cat,jaguar,panther,bobcat,cougar,lynx,mountain lion,snow leopard,puma,ocelot,siamese cat,persian cat,serval,caracal,wildcat,sand cat
+wn-snake|rattlesnake,cobra,python,anaconda,boa constrictor,king cobra,viper,garter snake,black mamba,copperhead,coral snake,corn snake,water moccasin,king snake,sidewinder,milk snake,asp,rat snake,hognose snake,sea snake,green mamba
+wn-lizard|gecko,iguana,chameleon,komodo dragon,bearded dragon,monitor lizard,skink,gila monster,anole,horned toad,frilled lizard,leopard gecko,basilisk,whiptail,blue tongued skink
+wn-frog|bullfrog,tree frog,poison dart frog,toad,green frog,cane toad,leopard frog,goliath frog,spring peeper,horned toad,red eyed tree frog,glass frog,wood frog,african clawed frog,spadefoot toad
+wn-lepidopterousi|monarch butterfly,butterfly,moth,luna moth,swallowtail,caterpillar,painted lady,blue morpho,silkworm,gypsy moth,atlas moth,hawk moth,viceroy,cabbage white,red admiral,deaths head moth
+wn-beetle|ladybug,dung beetle,stag beetle,firefly,june bug,rhinoceros beetle,scarab,hercules beetle,japanese beetle,weevil,bombardier beetle,click beetle,longhorn beetle,goliath beetle
+wn-hymenopterousi|honeybee,bumblebee,wasp,hornet,ant,yellow jacket,fire ant,carpenter ant,carpenter bee,queen bee,army ant,leafcutter ant,bullet ant,killer bee,mud dauber
+wn-arachnid|spider,scorpion,tick,tarantula,black widow,daddy longlegs,brown recluse,mite,wolf spider,jumping spider,house spider,camel spider,trapdoor spider,dust mite,orb weaver,huntsman spider,tarantula hawk
+wn-crustacean|crab,lobster,shrimp,crayfish,hermit crab,krill,barnacle,king crab,prawn,blue crab,snow crab,roly poly,mantis shrimp,coconut crab,woodlouse,fiddler crab
+wn-mollusk|snail,clam,octopus,squid,oyster,mussel,slug,scallop,cuttlefish,nautilus,giant squid,conch,sea slug,abalone,cockle,cone snail,nudibranch
+wn-birdofprey|eagle,hawk,owl,falcon,bald eagle,vulture,osprey,peregrine falcon,condor,golden eagle,red tailed hawk,barn owl,buzzard,kestrel,harpy eagle,snowy owl,kite
+wn-anseriformbird|duck,goose,swan,mallard,canada goose,wood duck,snow goose,mute swan,black swan,trumpeter swan,teal,mandarin duck,rubber duck,muscovy duck,eider
+wn-seabird|seagull,penguin,pelican,albatross,puffin,emperor penguin,cormorant,tern,king penguin,frigatebird,petrel,gannet,booby,blue footed booby,arctic tern
+wn-wadingbird|flamingo,heron,stork,crane,egret,ibis,great blue heron,spoonbill,sandpiper,shoebill,whooping crane,bittern,stilt,plover,marabou stork
+wn-oscine|robin,cardinal,blue jay,crow,sparrow,finch,canary,mockingbird,goldfinch,raven,wren,chickadee,nightingale,magpie,oriole,starling,swallow,warbler,bluebird,thrush,lark
+wn-ungulate|horse,cow,deer,pig,goat,sheep,giraffe,zebra,camel,moose,donkey,rhinoceros,hippopotamus,llama,elk,bison,antelope,alpaca,reindeer,buffalo,gazelle,warthog,tapir
+wn-bovid|cow,sheep,goat,buffalo,bison,bull,ox,antelope,gazelle,yak,wildebeest,ram,mountain goat,bighorn sheep,impala,water buffalo,musk ox,longhorn,kudu,oryx
+wn-marsupial|kangaroo,koala,opossum,wallaby,wombat,tasmanian devil,possum,sugar glider,bandicoot,quokka,bilby,numbat,tasmanian tiger,tree kangaroo
+wn-canine|dog,wolf,fox,coyote,jackal,hyena,dingo,gray wolf,red fox,arctic fox,golden retriever,german shepherd,poodle,husky,bulldog,fennec fox,chihuahua,pug,beagle,african wild dog
+wn-mustelinemamma|otter,skunk,badger,weasel,ferret,mink,wolverine,sea otter,honey badger,stoat,river otter,polecat,ermine,marten,giant otter
+wn-bat|vampire bat,fruit bat,flying fox,brown bat,little brown bat,horseshoe bat,free tailed bat,red bat,big brown bat
+wn-fungus|mushroom,portobello,truffle,mold,shiitake,yeast,toadstool,button mushroom,chanterelle,morel,oyster mushroom,death cap,mildew,puffball,fly agaric,enoki,penicillin
+wn-fern|boston fern,maidenhair fern,staghorn fern,bracken,tree fern,ostrich fern,asparagus fern,birds nest fern,sword fern,lady fern,cinnamon fern
+wn-grass|wheat,rice,corn,bamboo,oats,barley,rye,sugarcane,crabgrass,bermuda grass,kentucky bluegrass,lemongrass,pampas grass,millet,sorghum,wheatgrass,hay
+wn-conifer|pine tree,spruce,cedar,redwood,fir,sequoia,cypress,juniper,hemlock,christmas tree,douglas fir,larch,yew,blue spruce,white pine,monkey puzzle
+wn-shrub|rose bush,holly,azalea,hydrangea,lilac,blueberry bush,juniper,hibiscus,boxwood,rhododendron,gardenia,sagebrush,butterfly bush,camellia,forsythia,rosemary
+wn-vine|ivy,grape,poison ivy,wisteria,honeysuckle,morning glory,pumpkin,jasmine,kudzu,clematis,watermelon,hops,cucumber,passion flower,bougainvillea,sweet pea
+wn-weed|dandelion,poison ivy,crabgrass,thistle,clover,ragweed,milkweed,stinging nettle,kudzu,chickweed,foxtail,burdock,plantain,pigweed
+wn-wildflower|daisy,poppy,black eyed susan,bluebonnet,buttercup,sunflower,queen annes lace,bluebell,indian paintbrush,goldenrod,violet,columbine,clover,lupine,trillium,cornflower
+wn-orchid|vanilla,moth orchid,ladys slipper,cymbidium,dendrobium,ghost orchid,bee orchid,cattleya,monkey orchid
+wn-palm|coconut palm,date palm,palm tree,sago palm,royal palm,acai palm,oil palm,fan palm,palmetto,areca palm
+wn-angiospermoust|oak,maple,apple tree,cherry tree,birch,willow,elm,ash,dogwood,walnut,magnolia,palm,mahogany,eucalyptus,sycamore,aspen,cottonwood,chestnut,beech,baobab
+wn-mineral|quartz,diamond,salt,gold,ruby,talc,emerald,amethyst,pyrite,mica,gypsum,graphite,calcite,sulfur,hematite,malachite,topaz,feldspar
+wn-rock|granite,marble,limestone,obsidian,sandstone,slate,igneous rock,pumice,basalt,shale,sedimentary rock,metamorphic rock,lava,coal,magma,gneiss
+wn-metal|gold,silver,iron,steel,copper,aluminum,bronze,brass,lead,titanium,tin,platinum,zinc,nickel,mercury,tungsten,cobalt,uranium,pewter
+wn-acid|citric acid,sulfuric acid,hydrochloric acid,vinegar,lemon juice,stomach acid,battery acid,amino acid,lactic acid,acetic acid,nitric acid,dna,uric acid,ascorbic acid,carbonic acid,hyaluronic acid
+wn-gas|oxygen,helium,hydrogen,carbon dioxide,nitrogen,air,methane,carbon monoxide,natural gas,propane,laughing gas,tear gas,ozone,neon,steam,argon
+wn-muscle|bicep,tricep,quadriceps,hamstring,pec,abs,calf,glute,deltoid,heart,diaphragm,trapezius,latissimus dorsi,tongue,soleus,rotator cuff
+wn-organ|heart,brain,lung,liver,stomach,kidney,eye,skin,bladder,intestine,ear,tongue,nose,pancreas,spleen,gallbladder,appendix,thyroid
+wn-plantpart|leaf,stem,root,flower,petal,seed,branch,bark,thorn,fruit,bud,trunk,pollen,twig,bulb,stamen,pistil,sepal,acorn
+wn-disease|flu,cancer,diabetes,covid,chickenpox,measles,malaria,mumps,tuberculosis,pneumonia,polio,smallpox,alzheimers disease,strep throat,lyme disease,cholera,scurvy,tetanus,mono
+wn-phobia|claustrophobia,arachnophobia,acrophobia,agoraphobia,hydrophobia,xenophobia,trypophobia,coulrophobia,aerophobia,germaphobia,ophidiophobia,cynophobia,photophobia,triskaidekaphobia,technophobia,nyctophobia
+wn-science|biology,chemistry,physics,astronomy,geology,psychology,ecology,botany,zoology,medicine,anatomy,meteorology,computer science,genetics,engineering,economics,forensics,marine biology
+wn-unitofmeasurem|inch,foot,meter,mile,pound,cup,gallon,centimeter,yard,ounce,liter,kilogram,gram,degree,second,minute,hour,light year,teaspoon,acre,volt,watt,byte
+wn-atmosphericphe|rain,snow,tornado,hurricane,thunderstorm,wind,cloud,fog,blizzard,hail,lightning,breeze,monsoon,cumulus cloud,rainbow,cyclone,dust devil,cirrus cloud,mist
+wn-geologicalform|mountain,valley,hill,canyon,volcano,island,beach,cave,cliff,plateau,desert,glacier,peninsula,crater,delta,reef,geyser,mesa,fjord,sinkhole
+wn-bodyofwater|ocean,lake,river,sea,pond,stream,pacific ocean,atlantic ocean,creek,bay,lagoon,gulf of mexico,lake michigan,puddle,lake superior,red sea,canal,gulf,swimming pool
+wn-soil|dirt,mud,clay,sand,topsoil,compost,silt,potting soil,loam,peat,humus,quicksand,permafrost,gumbo
+wn-star|big dipper,orion,north star,sun,little dipper,cassiopeia,leo,ursa major,scorpio,sirius,taurus,gemini,ursa minor,betelgeuse,polaris,draco,pegasus,rigel,vega,alpha centauri
+wn-berry|strawberry,blueberry,raspberry,blackberry,cranberry,acai,gooseberry,boysenberry,elderberry,mulberry,huckleberry
+wn-meat|beef,chicken,steak,pork,ham,bacon,turkey,lamb,hamburger,sausage,ribs,veal,hot dog,pepperoni,salami,venison,meatball,goat,jerky
+wn-cutofmeat|steak,ribs,pork chop,brisket,sirloin,ribeye,filet mignon,t bone,tenderloin,bacon,new york strip,flank steak,lamb chop,pork belly,ham,oxtail,rump roast
+wn-sausage|hot dog,bratwurst,pepperoni,salami,chorizo,italian sausage,bologna,kielbasa,breakfast sausage,vienna sausage,andouille,corn dog,black pudding,knockwurst,liverwurst
+wn-seafood|shrimp,salmon,crab,lobster,tuna,cod,tilapia,clam,oyster,scallop,catfish,trout,squid,halibut,calamari,sardine,mussel,anchovy,octopus,caviar,swordfish
+wn-dish|pizza,spaghetti,taco,hamburger,lasagna,burrito,macaroni and cheese,sushi,meatloaf,chili,enchilada,stir fry,curry,ramen,pot roast,fried chicken,pad thai,casserole,risotto
+wn-stew|chili,clam chowder,beef stew,gumbo,chicken noodle soup,tomato soup,goulash,ramen,pho,minestrone,irish stew,jambalaya,ratatouille,bouillabaisse,pot roast
+wn-bakedgoods|bread,cake,cookie,muffin,pie,croissant,bagel,cupcake,donut,brownie,roll,biscuit,scone,baguette,cinnamon roll,pretzel,tart,danish
+wn-cake|chocolate cake,birthday cake,cheesecake,carrot cake,red velvet cake,cupcake,wedding cake,pound cake,angel food cake,ice cream cake,pancake,vanilla cake,funnel cake,strawberry shortcake,fruitcake,lava cake,coffee cake,bundt cake,tres leches cake
+wn-cookie|chocolate chip,oreo,sugar cookie,oatmeal raisin,gingerbread,peanut butter cookie,snickerdoodle,macaron,shortbread,fortune cookie,animal crackers,macadamia nut cookie,biscotti,thin mint,graham cracker,wafer
+wn-pastry|apple pie,croissant,pumpkin pie,donut,cherry pie,danish,eclair,cinnamon roll,toaster strudel,pecan pie,tart,churro,cream puff,baklava,turnover,strudel,quiche,empanada
+wn-appetizer|chips and dip,mozzarella sticks,shrimp cocktail,deviled eggs,spring roll,nachos,garlic bread,bruschetta,onion rings,chicken wings,salad,crackers and cheese,egg roll,hummus,guacamole,pigs in a blanket
+wn-citrus|orange,lemon,lime,grapefruit,tangerine,clementine,mandarin,kumquat,yuzu,pomelo,blood orange,key lime,satsuma,tangelo,bergamot
+wn-salad|caesar salad,potato salad,fruit salad,pasta salad,greek salad,cobb salad,garden salad,tuna salad,chicken salad,egg salad,coleslaw,macaroni salad,caprese salad,taco salad,waldorf salad,house salad
+wn-legume|black bean,green bean,pea,peanut,lentil,chickpea,kidney bean,pinto bean,lima bean,soybean,edamame,snap pea,black eyed pea,navy bean,mung bean
+wn-ediblefat|butter,olive oil,margarine,vegetable oil,lard,canola oil,coconut oil,peanut oil,avocado oil,ghee,sesame oil,shortening,corn oil,sunflower oil
+wn-sweet|chocolate,candy,gum,lollipop,gummy bears,ice cream,caramel,jelly beans,fudge,marshmallow,candy cane,cotton candy,licorice,taffy,toffee,jam,honey,maple syrup
+wn-foodstuff|rice,flour,oatmeal,cereal,cornmeal,wheat,barley,sugar,quinoa,bread crumbs,eggs,pasta,oats,grits,couscous,millet
+wn-dairyproduct|milk,cheese,yogurt,butter,ice cream,cream,sour cream,cottage cheese,whipped cream,cream cheese,buttermilk,half and half,cheddar,condensed milk,kefir,ghee
+wn-vessel|ship,sailboat,cruise ship,submarine,canoe,kayak,titanic,yacht,pirate ship,ferry,aircraft carrier,speedboat,tugboat,battleship,rowboat,steamboat,jet ski,gondola,raft
+wn-aircraft|airplane,helicopter,jet,hot air balloon,blimp,fighter jet,glider,drone,private jet,biplane,seaplane,bomber,boeing 747,hang glider,spaceship,stealth bomber
+wn-car|suv,sedan,truck,sports car,race car,minivan,convertible,limousine,taxi,jeep,electric car,coupe,police car,station wagon,ambulance,hatchback,hybrid,hearse
+wn-truck|pickup truck,fire truck,garbage truck,dump truck,semi truck,tow truck,ice cream truck,monster truck,food truck,mail truck,cement mixer,moving van,tanker truck,flatbed truck
+wn-horsedrawnvehi|carriage,wagon,chariot,cart,stagecoach,buggy,covered wagon,sleigh,hearse,hay wagon,sulky,conestoga wagon
+wn-building|house,school,hospital,church,skyscraper,library,hotel,office building,barn,apartment building,museum,theater,mall,temple,empire state building,factory,garage,warehouse,castle
+wn-house|mansion,cabin,cottage,apartment,log cabin,castle,bungalow,villa,townhouse,igloo,duplex,mobile home,farmhouse,palace,tree house,chalet,ranch house,beach house
+wn-room|bedroom,kitchen,bathroom,living room,classroom,dining room,closet,basement,attic,office,laundry room,hallway,family room,game room,nursery,lobby,gym,cafeteria,pantry,library
+wn-mercantileesta|grocery store,walmart,target,clothing store,mall,shoe store,pet store,bookstore,toy store,convenience store,pharmacy,bakery,gas station,hardware store,candy store,thrift store,jewelry store,department store
+wn-bag|backpack,purse,lunch bag,grocery bag,suitcase,duffel bag,tote bag,trash bag,paper bag,plastic bag,fanny pack,sleeping bag,sandwich bag,messenger bag,gift bag,briefcase,satchel,gym bag
+wn-jug|bottle,cup,bowl,water bottle,mug,jar,jug,vase,pitcher,bucket,pot,barrel,tank,thermos,teapot,flask,urn
+wn-container|box,bag,bottle,cup,can,jar,bowl,basket,bucket,backpack,trash can,barrel,crate,suitcase,drawer,tupperware,envelope,chest,carton
+wn-drinkingvessel|cup,mug,wine glass,water bottle,coffee mug,tumbler,teacup,goblet,shot glass,solo cup,chalice,champagne flute,beer mug,stein,sippy cup,tankard
+wn-crockery|plate,bowl,dinner plate,salad bowl,coffee mug,platter,saucer,soup bowl,teacup,paper plate,casserole dish,gravy boat,cereal bowl,butter dish,ramekin
+wn-cutlery|fork,knife,spoon,butter knife,spork,steak knife,chopsticks,teaspoon,soup spoon,tablespoon,salad fork,plastic fork,dessert spoon,fish knife,pastry fork
+wn-kitchenutensil|spatula,whisk,pot,pan,spoon,knife,tongs,ladle,can opener,peeler,rolling pin,grater,frying pan,colander,cutting board,measuring cup,blender,pizza cutter,garlic press
+wn-sourceofillumi|lamp,flashlight,light bulb,candle,sun,headlight,lantern,chandelier,street light,desk lamp,lava lamp,night light,strobe light,torch,spotlight,ceiling light,lightsaber,ring light
+wn-machine|computer,washing machine,vending machine,printer,dishwasher,robot,sewing machine,calculator,dryer,atm,slot machine,lawn mower,bulldozer,pulley,copier,elevator,3d printer
+wn-powertool|drill,chainsaw,circular saw,sander,table saw,electric screwdriver,jigsaw,nail gun,leaf blower,lathe,impact driver,angle grinder,router,band saw
+wn-cuttingimpleme|knife,scissors,saw,razor,axe,sword,blade,chainsaw,lawn mower,box cutter,paper cutter,laser,guillotine,chisel,scalpel,nail clippers,hatchet,machete,scythe
+wn-hammer|hammer,sledgehammer,mallet,claw hammer,gavel,rubber mallet,jackhammer,ball peen hammer
+wn-firearm|pistol,rifle,shotgun,machine gun,revolver,sniper rifle,musket,handgun,tommy gun,flintlock,blunderbuss,cannon
+wn-weapon|sword,knife,bow and arrow,axe,spear,dagger,katana,machete,bayonet,crossbow,lightsaber,cutlass,rapier,claymore,scimitar,switchblade,halberd
+wn-armor|helmet,chest plate,shield,chainmail,gauntlet,breastplate,bulletproof vest,knights armor,plate armor,visor,samurai armor
+wn-fastener|button,zipper,screw,nail,tape,glue,velcro,lock,bolt,staple,paper clip,safety pin,buckle,snap,rope,clip,rivet,padlock,thumbtack,hinge
+wn-pin|safety pin,bobby pin,pushpin,thumbtack,sewing pin,hat pin,rolling pin,clothespin,lapel pin,bowling pin,nail
+wn-rope|lasso,jump rope,climbing rope,tug of war rope,cord,bungee cord,tightrope,twine,leash,yarn,noose
+wn-knot|bow,square knot,slip knot,bow tie,shoelace knot,windsor knot,bowline,overhand knot,figure eight,clove hitch,sheepshank,half hitch,granny knot,sheet bend,monkeys fist
+wn-seat|chair,couch,bench,stool,rocking chair,recliner,sofa,bean bag,office chair,toilet,car seat,bar stool,throne,lawn chair,armchair,high chair,gaming chair,loveseat,pew,folding chair
+wn-table|dining table,coffee table,desk,kitchen table,picnic table,end table,pool table,nightstand,folding table,ping pong table,operating table,card table,workbench,side table,conference table
+wn-bed|bunk bed,king size bed,queen size bed,twin bed,hammock,crib,water bed,canopy bed,cot,air mattress,sofa bed,murphy bed,hospital bed,race car bed,futon,loft bed
+wn-clothcovering|blanket,rug,curtain,tablecloth,quilt,towel,sheet,carpet,comforter,tent,flag,bandage,doormat,pillowcase,canopy,tapestry
+wn-coat|raincoat,jacket,winter coat,trench coat,denim jacket,leather jacket,lab coat,fur coat,puffer jacket,hoodie,blazer,windbreaker,parka,bomber jacket,pea coat,varsity jacket,suit jacket,tuxedo
+wn-womansclothing|dress,skirt,wedding dress,blouse,prom dress,gown,sundress,miniskirt,evening gown,bra,leggings,cocktail dress,tutu,ball gown,kimono,sari,romper,maxi dress
+wn-trouser|jeans,sweatpants,shorts,leggings,khakis,cargo pants,slacks,dress pants,yoga pants,bell bottoms,pajama pants,overalls,skinny jeans,joggers,corduroys,chinos,capris,parachute pants
+wn-undergarment|underwear,bra,boxers,briefs,socks,undershirt,panties,sports bra,long johns,corset,slip,tights,tank top,garter,petticoat,bloomers
+wn-attire|halloween costume,school uniform,suit,tuxedo,police uniform,football uniform,scrubs,wedding dress,military uniform,pajamas,toga,swimsuit,kimono,cheerleading uniform,cap and gown,spacesuit
+wn-jewelry|ring,necklace,earring,bracelet,watch,wedding ring,chain,anklet,crown,brooch,pendant,nose ring,cufflinks,tiara,engagement ring,charm bracelet,choker,locket,pearls
+wn-hairdo|ponytail,mullet,afro,mohawk,braid,bun,bob,dreadlocks,buzz cut,bangs,pigtails,cornrows,bald,crew cut,man bun,fade,perm,pixie cut,bowl cut,beard,mustache,goatee
+wn-toiletry|shampoo,soap,toothpaste,deodorant,lipstick,mascara,perfume,conditioner,lotion,eyeliner,foundation,cologne,nail polish,blush,sunscreen,lip gloss,mouthwash,eyeshadow,hairspray,chapstick
+wn-paper|notebook paper,construction paper,toilet paper,printer paper,newspaper,wrapping paper,tissue paper,cardboard,wax paper,graph paper,sandpaper,parchment paper,wallpaper,index card,origami paper,rice paper,papyrus
+wn-book|textbook,dictionary,bible,comic book,novel,notebook,cookbook,picture book,yearbook,coloring book,encyclopedia,diary,atlas,biography,thesaurus,phone book,manual,graphic novel,workbook
+wn-document|birth certificate,passport,contract,license,resume,diploma,will,letter,report card,declaration of independence,constitution,receipt,tax form,essay,permission slip,invoice,lease,warrant,transcript
+wn-timepiece|watch,clock,alarm clock,stopwatch,grandfather clock,sundial,hourglass,digital clock,cuckoo clock,apple watch,egg timer,wall clock,pocket watch,big ben,smart watch,wristwatch,metronome
+wn-measuringinstr|ruler,scale,thermometer,tape measure,measuring cup,protractor,yardstick,speedometer,barometer,clock,compass,caliper,graduated cylinder,voltmeter,odometer,level,seismograph,sextant
+wn-scientificinst|microscope,telescope,thermometer,beaker,test tube,bunsen burner,scale,magnifying glass,barometer,centrifuge,binoculars,petri dish,spectrometer,hubble space telescope,geiger counter,particle accelerator
+wn-medicalinstrum|stethoscope,needle,scalpel,thermometer,syringe,x ray machine,tweezers,forceps,otoscope,tongue depressor,defibrillator,endoscope,catheter,bone saw,blood pressure cuff
+wn-electronicequi|phone,tv,computer,camera,laptop,ipad,headphones,speaker,radio,microphone,game console,airpods,printer,router,smart watch,walkie talkie,projector,drone,record player,oscilloscope
+wn-computer|laptop,keyboard,mouse,monitor,desktop,macbook,hard drive,motherboard,ipad,cpu,graphics card,chromebook,server,ram,supercomputer,mainframe,power supply,fan,usb port
+wn-plaything|teddy bear,doll,lego,ball,yo yo,barbie,toy car,action figure,slime,kite,rubiks cube,fidget spinner,blocks,nerf gun,jump rope,frisbee,slinky,play doh,hula hoop,rocking horse,train set
+wn-sportsequipmen|ball,basketball,baseball bat,football,tennis racket,soccer ball,golf club,helmet,hockey stick,baseball glove,net,puck,skateboard,skis,volleyball,dumbbell,goal,bowling ball,shin guards
+wn-game|tag,hide and seek,monopoly,chess,poker,tic tac toe,checkers,soccer,basketball,uno,hopscotch,dodgeball,rock paper scissors,bingo,minecraft,musical chairs,four square,charades,hangman,red rover
+wn-coin|penny,quarter,nickel,dime,half dollar,silver dollar,gold coin,euro coin,bitcoin,doubloon,sacagawea dollar,ducat,chocolate coin,shilling,farthing,denarius
+wn-explosive|dynamite,tnt,firework,gunpowder,gasoline,c4,grenade,bomb,firecracker,nitroglycerin,landmine,sparkler,coal,rocket fuel,cherry bomb,m80
+wn-coloringmateri|paint,ink,dye,crayon,food coloring,watercolor,hair dye,chalk,acrylic paint,marker,spray paint,henna,oil paint,colored pencil,tie dye,indigo,charcoal,pastel,tempera
+wn-wood|oak,pine,mahogany,cedar,cherry,maple,plywood,walnut,bamboo,birch,balsa,redwood,ebony,teak,driftwood,ash,hickory,sandalwood,rosewood,particle board
+wn-adhesivemateri|glue,tape,super glue,gorilla glue,gum,glue stick,cement,duct tape,rubber cement,epoxy,wax,hot glue,paste,wood glue,mod podge,putty,sap,mortar
+wn-buildingmateri|brick,wood,concrete,cement,steel,glass,stone,drywall,tile,plywood,shingle,insulation,marble,asphalt,stucco,adobe,mortar,cinder block,rebar
+wn-song|lullaby,national anthem,love song,ballad,happy birthday,christmas carol,hymn,rap,nursery rhyme,duet,opera,theme song,sea shanty,fight song,folk song,jingle,pop song,chant,aria
+wn-stringedinstru|guitar,violin,cello,harp,banjo,ukulele,bass,viola,piano,electric guitar,mandolin,fiddle,sitar,lute,zither,balalaika,lyre,hurdy gurdy,koto
+wn-windinstrument|flute,trumpet,clarinet,saxophone,trombone,tuba,recorder,harmonica,oboe,french horn,bassoon,piccolo,bagpipes,kazoo,ocarina,bugle,didgeridoo,pan flute,vuvuzela,cornet
+wn-percussioninst|drum,cymbals,tambourine,triangle,xylophone,maracas,bongos,snare drum,bass drum,cowbell,gong,bell,piano,timpani,marimba,castanets,steel drum,chimes,glockenspiel,cajon
+wn-religion|christianity,islam,judaism,hinduism,buddhism,catholicism,mormonism,sikhism,protestantism,scientology,baptist,lutheran,taoism,jehovahs witnesses,methodist,wicca,shinto,amish,quakers
+wn-deity|zeus,thor,poseidon,hades,athena,aphrodite,loki,odin,apollo,ares,hera,anubis,ra,hercules,shiva,venus,mars,osiris,artemis,ganesha,vishnu,freya,jupiter,hermes,quetzalcoatl
+wn-emotion|happiness,sadness,anger,love,fear,joy,hate,jealousy,excitement,disgust,surprise,anxiety,embarrassment,boredom,envy,shame,guilt,pride,grief,nostalgia,hope,awe
+wn-shape|circle,square,triangle,rectangle,star,heart,oval,diamond,hexagon,octagon,pentagon,trapezoid,cube,sphere,rhombus,cone,cylinder,pyramid,parallelogram,crescent,spiral
+wn-calendarday|christmas,halloween,thanksgiving,easter,new years day,valentines day,fourth of july,mothers day,st patricks day,labor day,hanukkah,memorial day,fathers day,veterans day,new years eve,earth day,martin luther king day,groundhog day,april fools day,juneteenth,kwanzaa
+wn-artisticstyle|cubism,art deco,impressionism,gothic,surrealism,pop art,abstract,modern,baroque,realism,renaissance,art nouveau,romanticism,expressionism,minimalism,brutalism,dadaism,pointillism,rococo,frutiger aero
+wn-poem|haiku,sonnet,limerick,free verse,ode,ballad,epic,acrostic,nursery rhyme,elegy,couplet,love poem,villanelle,sestina,blackout poem,slam poem
+wn-mark|period,comma,question mark,exclamation point,quotation marks,apostrophe,semicolon,colon,hyphen,parenthesis,dash,ellipsis,slash,asterisk,hashtag,ampersand,percent sign,at sign,underscore,brackets,interrobang
+wn-letter|a,b,c,alpha,beta,omega,pi,delta,gamma,z,theta,sigma,epsilon,aleph,lambda,phi,psi,iota,kappa,omicron
+wn-athleticgame|football,basketball,soccer,baseball,tennis,volleyball,golf,hockey,lacrosse,softball,dodgeball,kickball,rugby,badminton,pickleball,cricket,field hockey,water polo,polo,handball,croquet
+wn-party|birthday party,halloween party,christmas party,dance party,wedding,prom,pool party,slumber party,sleepover,tea party,baby shower,surprise party,dinner party,house party,graduation party,costume party,barbecue,homecoming,quinceanera,masquerade ball
+wn-ceremony|wedding,funeral,graduation,baptism,bar mitzvah,coronation,inauguration,quinceanera,opening ceremony,award ceremony,communion,ribbon cutting,tea ceremony,confirmation,exorcism,knighting,initiation,pep rally
+wn-crime|murder,theft,robbery,arson,kidnapping,assault,speeding,vandalism,fraud,burglary,shoplifting,trespassing,jaywalking,treason,identity theft,tax evasion,perjury,piracy,blackmail,littering,bribery
+wn-relative|mom,dad,brother,sister,grandma,grandpa,aunt,uncle,cousin,son,daughter,niece,nephew,wife,husband,stepmom,great grandfather,mother in law,twin,half brother,second cousin
+wn-artist|painter,singer,musician,sculptor,dancer,photographer,actor,tattoo artist,writer,cartoonist,rapper,illustrator,animator,potter,graphic designer,street artist,architect,makeup artist,poet,muralist
+wn-scientist|chemist,biologist,astronomer,physicist,geologist,marine biologist,paleontologist,zoologist,psychologist,archaeologist,botanist,mad scientist,meteorologist,computer scientist,astrophysicist,ecologist,entomologist,volcanologist,forensic scientist
+wn-healthprofessi|doctor,nurse,dentist,surgeon,pediatrician,pharmacist,veterinarian,paramedic,psychiatrist,optometrist,therapist,dermatologist,cardiologist,orthodontist,midwife,brain surgeon,physical therapist,radiologist,anesthesiologist,chiropractor
+wn-serviceman|soldier,general,captain,private,sergeant,sailor,marine,admiral,lieutenant,major,colonel,navy seal,corporal,pilot,sniper,medic,green beret,commander,cadet,ensign,infantryman
+wn-skilledworker|plumber,carpenter,electrician,mechanic,welder,chef,construction worker,painter,baker,builder,blacksmith,tailor,roofer,farmer,sculptor,butcher,potter,locksmith,mason,cobbler,seamstress,jeweler
+wn-athlete|quarterback,pitcher,goalie,point guard,running back,catcher,wide receiver,center,first baseman,linebacker,shortstop,striker,outfielder,kicker,runner,swimmer,boxer,gymnast,tennis player,skater,wrestler,libero
+wn-musician|singer,guitarist,drummer,pianist,violinist,rapper,bassist,conductor,composer,dj,trumpeter,cellist,flutist,saxophonist,organist,harpist,soloist,bagpiper,one man band,concertmaster
+wn-leader|president,king,principal,queen,mayor,governor,ceo,general,coach,captain,prime minister,teacher,boss,emperor,pope,manager,dictator,chief,senator,team captain,tsar,sultan
+wn-religiousperso|priest,pope,pastor,nun,rabbi,monk,bishop,preacher,minister,deacon,imam,cardinal,missionary,reverend,saint,altar boy,dalai lama,archbishop,friar,prophet,disciple
+wn-unpleasantpers|jerk,bully,liar,loser,snob,brat,snitch,cheater,tattletale,hater,poser,show off,know it all,coward,thief,traitor,crybaby,weirdo,creep,party pooper,drama queen,backstabber,freeloader
+wn-inhabitant|american,canadian,mexican,italian,chinese,french,british,german,spanish,japanese,russian,irish,indian,brazilian,cuban,korean,texan,new yorker,australian,hawaiian,swiss,greek,egyptian,norwegian
+wn-enthusiast|swiftie,gamer,nerd,bookworm,foodie,sports fan,otaku,cinephile,superfan,trekkie,car guy,birdwatcher,collector,bibliophile,groupie,audiophile,horse girl,swiftie
+wn-lake|lake michigan,lake superior,lake erie,lake ontario,lake huron,lake tahoe,great salt lake,lake champlain,lake victoria,loch ness,caspian sea,lake titicaca,lake como,lake baikal,crater lake,lake okeechobee,lake placid,lake geneva,lake mead,lake powell
+wn-desert|sahara,gobi desert,mojave desert,death valley,antarctica,sonoran desert,arabian desert,kalahari desert,atacama desert,great basin,chihuahuan desert,painted desert,namib desert,negev,thar desert
+wn-battle|gettysburg,d day,bunker hill,waterloo,yorktown,lexington and concord,pearl harbor,antietam,saratoga,the alamo,stalingrad,battle of the bulge,bull run,midway,little bighorn,iwo jima,vicksburg,thermopylae,hastings,trenton,marathon,trafalgar
+wn-war|world war ii,world war i,civil war,revolutionary war,vietnam war,cold war,korean war,war of 1812,iraq war,gulf war,french and indian war,spanish american war,mexican american war,trojan war,hundred years war,wars of the roses,star wars,crusades,boer war,crimean war,war on terror
+wn-nationalcapita|washington dc,paris,london,tokyo,rome,madrid,berlin,mexico city,moscow,beijing,ottawa,cairo,athens,dublin,havana,canberra,brasilia,seoul,bangkok,buenos aires,lisbon,reykjavik
+wn-bays|gulf of mexico,hudson bay,english channel,san francisco bay,persian gulf,bering strait,chesapeake bay,puget sound,strait of gibraltar,tampa bay,long island sound,gulf of california,strait of magellan,bay of bengal,bay of pigs,gulf of aden,suez canal,botany bay
+wn-cetacean|dolphin,killer whale,blue whale,beluga,humpback whale,narwhal,sperm whale,orca,porpoise,bottlenose dolphin,right whale,gray whale,pilot whale,minke whale,fin whale,pink river dolphin,bowhead whale
+wn-turtle|sea turtle,snapping turtle,tortoise,box turtle,leatherback,green sea turtle,painted turtle,red eared slider,loggerhead,galapagos tortoise,soft shell turtle,terrapin,hawksbill,desert tortoise,mud turtle
+wn-parrot|macaw,parakeet,cockatoo,african grey,cockatiel,lovebird,scarlet macaw,conure,budgie,amazon parrot,kakapo,lorikeet,kea,blue and yellow macaw
+wn-owl|barn owl,snowy owl,great horned owl,screech owl,burrowing owl,barred owl,elf owl,spotted owl,tawny owl,long eared owl,great gray owl
+wn-deer|reindeer,moose,elk,white tailed deer,buck,doe,fawn,mule deer,caribou,stag,red deer,fallow deer,muntjac,roe deer,pudu,sika
+wn-nut|peanut,almond,cashew,walnut,pistachio,pecan,macadamia,hazelnut,chestnut,acorn,brazil nut,pine nut,coconut,hickory nut,beechnut
+wn-herb|basil,mint,tomato,parsley,daisy,lavender,tulip,strawberry,oregano,cilantro,rosemary,thyme,carrot,marigold,sage,pepper,chives,chamomile,dill
+wn-succulent|saguaro,aloe vera,prickly pear,barrel cactus,jade plant,agave,christmas cactus,yucca,cholla,echeveria,peyote,string of pearls,hens and chicks
+wn-sailingvessel|sailboat,pirate ship,mayflower,catamaran,schooner,clipper,yacht,viking ship,galleon,caravel,sloop,frigate,junk,ketch,dhow,brigantine,tall ship
+wn-warship|battleship,aircraft carrier,submarine,destroyer,cruiser,frigate,ironclad,uss missouri,gunboat,bismarck,dreadnought,galley,corvette,man of war,yamato
+wn-restaurant|diner,cafe,fast food restaurant,bar,cafeteria,coffee shop,buffet,pizzeria,steakhouse,food court,ice cream shop,sushi bar,bistro,pub,drive through,food truck,tea room,brasserie,taqueria
+wn-waterfall|niagara falls,victoria falls,angel falls,yosemite falls,iguazu falls,horseshoe falls,multnomah falls,bridal veil falls,havasu falls,yellowstone falls,kaieteur falls,gullfoss,dry falls
+sy-big|large,huge,giant,enormous,massive,gigantic,humongous,colossal,immense,vast,mega,ginormous,jumbo,grand,mammoth,titanic
+sy-small|tiny,little,mini,short,miniature,microscopic,petite,teeny,minuscule,itty bitty,minute,compact,puny,diminutive,wee
+sy-happy|glad,joyful,cheerful,excited,content,delighted,ecstatic,merry,jolly,overjoyed,pleased,elated,thrilled,gleeful,jovial,blissful
+sy-sad|depressed,upset,unhappy,down,blue,miserable,gloomy,heartbroken,sorrowful,crying,glum,melancholy,downcast,somber,dejected
+sy-angry|mad,furious,upset,irritated,annoyed,enraged,pissed off,livid,irate,outraged,fuming,heated,infuriated,cross,seething
+sy-fast|quick,speedy,rapid,swift,hasty,zooming,lightning fast,brisk,fleet,supersonic,expeditious,turbo
+sy-smart|intelligent,clever,bright,genius,brilliant,wise,brainy,knowledgeable,gifted,sharp,witty,astute,quick,ingenious,savvy
+sy-stupid|dumb,silly,foolish,idiotic,dense,moronic,ignorant,dim,ridiculous,brainless,slow,daft,asinine,thick,absurd
+sy-pretty|beautiful,cute,gorgeous,attractive,lovely,handsome,stunning,good looking,fair,elegant,ravishing,comely
+sy-ugly|hideous,gross,unattractive,nasty,disgusting,grotesque,unsightly,repulsive,beastly,homely,monstrous,plain,unappealing
+sy-good|great,nice,awesome,amazing,excellent,fantastic,wonderful,fine,decent,perfect,super,superb,splendid,terrific,marvelous,stellar
+sy-bad|terrible,awful,horrible,evil,poor,nasty,rotten,lousy,wicked,trash,atrocious,dreadful,naughty,abysmal,crummy
+sy-funny|hilarious,humorous,comical,silly,hysterical,laughable,goofy,amusing,witty,entertaining,side splitting,droll,wacky
+sy-scared|afraid,frightened,terrified,fearful,spooked,petrified,nervous,startled,anxious,alarmed,shaken,panicked,timid
+sy-tired|sleepy,exhausted,drowsy,worn out,fatigued,weary,drained,beat,burnt out,pooped,sluggish,wiped out,lethargic,bushed
+sy-strong|powerful,mighty,muscular,tough,buff,sturdy,robust,ripped,beefy,stout,brawny,burly,durable,forceful,herculean
+sy-weak|feeble,frail,fragile,puny,wimpy,powerless,flimsy,soft,delicate,scrawny,helpless,faint,brittle
+sy-old|ancient,elderly,aged,antique,vintage,outdated,mature,senior,worn,geriatric,prehistoric,archaic,obsolete
+sy-new|fresh,modern,recent,brand new,unused,current,novel,latest,original,mint,contemporary,newfangled,innovative
+sy-cold|freezing,chilly,frigid,icy,frosty,cool,frozen,arctic,wintry,nippy,brisk,frostbitten,glacial,bitter
+sy-hot|warm,burning,boiling,scorching,blazing,spicy,steamy,sizzling,fiery,toasty,sweltering,roasting,scalding,tropical
+sy-rich|wealthy,loaded,affluent,prosperous,well off,millionaire,opulent,billionaire,moneyed,flush,well to do
+sy-poor|broke,needy,homeless,penniless,bankrupt,impoverished,destitute,underprivileged,low income,hard up
+sy-quiet|silent,hushed,still,mute,calm,soft,peaceful,shy,noiseless,soundless,speechless,tranquil,whispering
+sy-loud|noisy,booming,deafening,ear splitting,blaring,obnoxious,thunderous,screaming,rowdy,boisterous,roaring,blasting
+sy-strange|weird,odd,unusual,peculiar,bizarre,different,abnormal,unique,freaky,curious,eccentric,uncanny,outlandish
+sy-easy|simple,effortless,basic,piece of cake,elementary,a breeze,painless,cakewalk,straightforward,child's play
+sy-hard|difficult,tough,challenging,solid,firm,complicated,tricky,rough,rocky,strenuous,demanding,arduous,grueling
+sy-brave|courageous,fearless,bold,heroic,daring,confident,valiant,gutsy,gallant,unafraid,lionhearted,adventurous,plucky
+sy-mean|rude,cruel,nasty,unkind,evil,harsh,hateful,vicious,heartless,bully,spiteful,wicked,malicious,cold
+sy-nice|kind,friendly,sweet,pleasant,good,polite,caring,lovely,thoughtful,generous,considerate,courteous,gracious
+sy-crazy|insane,wild,mad,nuts,psycho,bonkers,loony,deranged,bananas,wacky,mental,unhinged,cuckoo,bizarre
+sy-lazy|sluggish,slothful,idle,unmotivated,couch potato,lethargic,slacker,slow,inactive,laid back,indolent,listless
+sy-dirty|filthy,messy,gross,muddy,grimy,unclean,nasty,dusty,stained,grubby,soiled,polluted,greasy,squalid
+sy-clean|spotless,tidy,neat,fresh,washed,sparkling,pure,sanitary,immaculate,pristine,scrubbed,polished,sterile
+sy-great|awesome,amazing,fantastic,wonderful,excellent,good,superb,incredible,terrific,marvelous,fabulous,magnificent,splendid,stupendous
+sy-boring|dull,bland,tedious,uninteresting,dry,plain,lame,monotonous,mundane,drab,dreary,tiresome,ho hum
+sy-beautiful|pretty,gorgeous,stunning,lovely,attractive,elegant,breathtaking,cute,radiant,handsome,exquisite,divine,ravishing
+sy-important|essential,crucial,necessary,significant,vital,major,critical,big,valuable,urgent,key,meaningful,momentous,paramount
+sy-dark|black,dim,gloomy,shadowy,unlit,pitch black,shady,murky,night,dusky,sunless,inky,somber
+sy-bright|shiny,light,glowing,shining,sunny,radiant,brilliant,vivid,luminous,blinding,dazzling,gleaming,neon
+sy-fat|chubby,large,big,overweight,obese,thick,plump,chunky,heavy,round,stout,husky,portly,rotund
+sy-thin|skinny,slim,slender,narrow,bony,lean,lanky,scrawny,light,fine,wispy,sheer,paper thin,svelte
+sy-walk|stroll,strut,march,stride,hike,wander,pace,saunter,tiptoe,step,trot,stomp,trudge,amble,mosey,sashay
+sy-run|sprint,jog,dash,race,bolt,gallop,rush,hurry,trot,scurry,flee,scamper,hightail it
+sy-talk|speak,chat,converse,say,communicate,gossip,discuss,chatter,yap,whisper,babble,lecture,blabber,chitchat
+sy-say|speak,tell,state,talk,mention,declare,utter,express,announce,exclaim,remark,pronounce,voice,blurt
+sy-look|see,stare,watch,glance,gaze,view,peek,observe,glare,peer,inspect,ogle,behold,gawk
+sy-eat|consume,devour,munch,chew,feast,gobble,dine,scarf down,swallow,nibble,snack,chow down,ingest,gorge,chomp
+sy-laugh|giggle,chuckle,lol,cackle,snicker,crack up,howl,chortle,snort,guffaw,titter,roar
+sy-cry|weep,sob,bawl,whine,wail,tear up,whimper,shed tears,blubber,scream,howl,snivel
+sy-hit|punch,slap,smack,strike,kick,whack,pound,beat,knock,bash,bang,swat,wallop,clobber,thump,sock
+sy-throw|toss,chuck,pitch,yeet,hurl,launch,fling,lob,cast,pass,sling,heave,catapult
+sy-steal|rob,take,swipe,snatch,thieve,shoplift,nab,burglarize,pickpocket,loot,pilfer,heist,jack,embezzle
+sy-break|shatter,snap,crack,destroy,smash,bust,split,fracture,demolish,rest,rip,crumble,splinter
+sy-fight|battle,brawl,argue,punch,war,combat,duel,struggle,box,wrestle,quarrel,scuffle,clash,scrap,skirmish
+sy-make|create,build,construct,produce,craft,form,design,cook,manufacture,assemble,invent,fabricate,generate
+sy-jump|leap,hop,bounce,skip,spring,bound,vault,lunge,pounce,hurdle,pogo
+sy-sleep|nap,snooze,slumber,rest,doze,hibernate,snore,siesta,pass out,catnap,shut eye,hit the hay,zzz
+sy-think|ponder,wonder,believe,imagine,consider,brainstorm,contemplate,reflect,reason,meditate,daydream,ruminate,muse
+sy-move|go,shift,walk,run,relocate,slide,travel,budge,transfer,dance,wiggle,migrate,stir
+sy-cut|slice,chop,snip,trim,slash,dice,carve,saw,sever,clip,hack,shear,lacerate
+sy-hide|conceal,cover,disappear,bury,camouflage,disguise,lay low,mask,stash,lurk,shroud,obscure,cloak
+sy-help|assist,aid,support,save,rescue,lend a hand,guide,serve,back up,assistance,pitch in,benefit
+sy-want|desire,need,wish,crave,long for,yearn,hope,covet,lust,require,demand,hanker
+sy-hate|dislike,despise,loathe,detest,can't stand,abhor,resent,disdain,scorn,abominate
+sy-love|adore,like,cherish,affection,care,passion,devotion,crush,admire,treasure,infatuation,worship,romance
+sy-money|cash,dollars,bucks,dough,coins,cheese,currency,bread,change,bills,wealth,moolah,benjamins,cheddar,loot,dinero,capital
+sy-friend|buddy,pal,bestie,bro,homie,amigo,best friend,mate,companion,dude,acquaintance,ally,chum,comrade,confidant
+sy-house|home,mansion,apartment,cabin,cottage,shack,residence,hut,crib,shelter,dwelling,abode,villa,bungalow
+sy-job|work,career,occupation,profession,employment,gig,task,position,chore,duty,hustle,trade,vocation,livelihood
+sy-idea|thought,concept,plan,suggestion,notion,brainstorm,theory,inspiration,lightbulb moment,opinion,brainchild,proposal
+sy-problem|issue,trouble,dilemma,conflict,difficulty,complication,challenge,obstacle,predicament,mess,glitch,quandary,snag
+sy-party|celebration,bash,gathering,get together,function,rave,shindig,event,ball,festival,kickback,soiree,hootenanny
+sy-trash|garbage,rubbish,waste,junk,litter,scraps,debris,refuse,dump,recycling,leftovers,detritus
+sy-fool|idiot,clown,dummy,moron,dunce,goofball,jester,dope,nitwit,nincompoop,buffoon,numbskull,simpleton,sucker
+sy-boss|manager,leader,supervisor,ceo,chief,head honcho,owner,employer,director,big cheese,captain,king,head,overseer
+sy-group|team,crew,gang,bunch,squad,crowd,club,band,pack,cluster,herd,posse,collection,troop,flock
+sy-mistake|error,accident,oops,mess up,blunder,fault,slip up,flub,wrong,screw up,typo,goof,oversight,faux pas
+sy-path|trail,road,way,route,walkway,sidewalk,street,track,lane,course,footpath,direction,alley
+sy-noise|sound,racket,bang,ruckus,loud,boom,clatter,din,buzz,commotion,static,uproar,hubbub
+sy-nonsense|gibberish,baloney,rubbish,hogwash,malarkey,balderdash,poppycock,silliness,garbage,bull,gobbledygook,mumbo jumbo,hooey,bologna,claptrap
+sy-child|kid,baby,toddler,youngster,infant,youth,boy,girl,son,daughter,minor,tot,offspring,rugrat,munchkin,juvenile
+sy-piece|part,slice,chunk,bit,portion,fragment,section,segment,scrap,crumb,share,shard,morsel,hunk
+sy-end|finish,stop,conclusion,done,complete,finale,last,close,terminate,over,conclude,cease,death,epilogue
+sy-start|begin,commence,go,open,launch,initiate,kick off,beginning,turn on,originate,embark,inaugurate
+sy-surprised|shocked,amazed,astonished,stunned,startled,speechless,dumbfounded,astounded,flabbergasted,taken aback,awestruck,gobsmacked
+sy-confused|puzzled,lost,perplexed,baffled,bewildered,unsure,dazed,clueless,stumped,befuddled,mixed up,discombobulated
+sy-proud|confident,arrogant,accomplished,honored,cocky,boastful,satisfied,pleased,smug,conceited,vain,haughty
+sy-shy|timid,quiet,bashful,introverted,nervous,reserved,antisocial,coy,sheepish,withdrawn,meek,awkward
+sy-calm|relaxed,peaceful,chill,quiet,serene,cool,still,tranquil,collected,composed,mellow,at ease,placid,zen
+sy-excited|thrilled,hyped,happy,eager,pumped,ecstatic,enthusiastic,stoked,hyper,overjoyed,psyched,giddy,animated
+sy-terrible|horrible,awful,bad,dreadful,atrocious,horrendous,horrid,ghastly,appalling,abysmal,dire,lousy
+sy-empty|vacant,hollow,blank,void,bare,barren,nothing,deserted,clear,unoccupied,drained,desolate
+sy-secret|hidden,private,confidential,classified,mystery,top secret,undercover,concealed,hush hush,discreet,covert,clandestine
+sy-rude|mean,disrespectful,impolite,inconsiderate,obnoxious,sassy,ill mannered,insulting,crude,insolent,uncivilized,offensive
+sy-honest|truthful,trustworthy,sincere,genuine,loyal,real,frank,straightforward,fair,open,upfront,candid,blunt
+sy-stubborn|hard headed,headstrong,bullheaded,pigheaded,strong willed,defiant,persistent,obstinate,mulish,unyielding,adamant
+sy-greedy|selfish,money hungry,stingy,gluttonous,hoggish,piggish,materialistic,grasping,avaricious,insatiable
+sy-perfect|flawless,ideal,amazing,excellent,great,spotless,faultless,immaculate,impeccable,exact,pristine,sublime
+sy-huge|big,giant,enormous,massive,gigantic,humongous,large,colossal,immense,mega,monstrous,tremendous,gargantuan,whopping

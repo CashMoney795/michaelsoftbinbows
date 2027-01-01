@@ -63,10 +63,13 @@ Every game has a main long mode, a couple of quick ones, and (for five of them) 
 
 ## Deep Cuts
 Modelled on Krillion's rules, with our own names, prompts and lists. Never copy another game's answer sheets, characters or art.
-- The answers stay on the server. `server/deep.js` holds the lists, matching, tiers and how dives are dealt; `server/dives.js` opens dives, checks answers and runs the daily; `server/deep-db.json` is built by `tools/deep/build.py` (see `tools/deep/SOURCES.md`). To add answers, edit `tools/deep/lists.txt` and rebuild.
+- The answers stay on the server. `server/deep.js` holds the lists, matching, tiers and how dives are dealt; `server/dives.js` opens dives, checks answers and runs the daily. `server/deep-db.json` is made by `tools/deep/build.py` and then `tools/deep/finish.js`; run both, in that order, and see `tools/deep/SOURCES.md`.
+- Two kinds of list. Ranked by hand (`lists.txt`, `lists2.txt`, `lists3.txt`, points written down), and big ones from open data (`big.py`, `more.py`), which are only an order, best known first: the points come from the place in that order. `known.txt`, `tops.txt` and the names inside `big.py` put the famous answers in front; edit those when a famous answer pays too much.
+- Lists are unpacked when opened and dropped again (`CAP`), which keeps memory near 200 MB. Do not loop over every list at startup.
 - Tiers: Surface 10, Decoy 15, Shallow 30, Uncommon 60, Deep cut 85, The pearl 100. One point is 10 m. Every prompt has exactly one pearl; a test checks it.
 - The daily dive is timed and marked on the server, one try, and leaving does not stop the clock. Today's prompts are refused everywhere else until you have finished.
-- Prompt ids (`animal`, `animal.bb`, `w-b-q`) and `EPOCH` must not change: past dives are rebuilt from them. New lists change future deals, so add them in batches.
+- Prompt ids (`animal`, `animal.bb`, `w-b-q`, `movie1990`) and `EPOCH` must not change. `server/deep-frozen.json` writes down every daily dive for more than a year ahead and every theme chapter, so new lists never change a dive somebody has played. `finish.js` only adds to it. To let new lists into coming dailies, pass the first day number it may deal again, never today or earlier. At most 48 chapters to a theme, because progress is one bit each.
+- Daily answers are saved by name, not by place on the list.
 - Answers nobody has listed are counted in the `misses` table with no names, and shown to the admin under Dev, Status.
 - Pass the urchin: rules in `public/deep-pass.js`, run by the server for rooms and by the page against rivals. When it pops is never sent to anyone.
 

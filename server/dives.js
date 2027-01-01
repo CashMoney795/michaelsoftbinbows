@@ -24,9 +24,11 @@ const ASK={
  gone(b){const p=String(b.p);if(!DB.BY.has(p)||isToday(p))err('Not yet');return reveal(p,{ok:false})},
  sheet(b,u){const p=String(b.p);if(!DB.BY.has(p))err('No such prompt');if(isToday(p)&&!(u&&(done(u)||u.dev&&!load(u))))err('Finish today\'s dive first');return DB.sheet(p)}};
 // ---- the daily dive: one try, the clock runs here, and leaving does not stop it
+// Answers are kept by name, so a longer list never changes what somebody said.
+const name=(id,i)=>DB.get(id).list[i].n[0],read=r=>JSON.parse(r.ans).map((a,k)=>{if(a==null)return null;const n=typeof a==='number'?DB.was(r.day,k,a):a;return n==null?null:DB.at(now7()[k],n)}),write=ans=>JSON.stringify(ans.map((i,k)=>i==null?null:name(now7()[k],i)));
 const sand=new Map; // the developer's practice dive never touches the real one
-const load=u=>{if(u.dev){const s=sand.get(u.id);return s&&s.day===today()?s:null}const r=D.get('SELECT * FROM dives WHERE day=? AND uid=?',today(),u.id);return r&&{...r,ans:JSON.parse(r.ans)}},keep=(u,s)=>u.dev?sand.set(u.id,{...s,day:today()}):D.run('INSERT INTO dives VALUES(?,?,?,?) ON CONFLICT(day,uid) DO UPDATE SET at=excluded.at,ans=excluded.ans',today(),u.id,s.at,JSON.stringify(s.ans));
-const over=(u,ans)=>{const ids=now7(),all=D.all('SELECT uid,ans FROM dives WHERE day=?',today()).filter(r=>r.uid!==u.id).map(r=>JSON.parse(r.ans));return{over:true,day:DB.dayNo(today()),rows:ids.map((id,k)=>{const b=DB.get(id),i=ans[k]??null;return{id,q:b.q,pearl:DB.pearl(id),same:i==null?0:all.filter(a=>a[k]===i).length,...(i==null?{}:DB.show(b,i))}}),board:board('deep',u.id)}};
+const load=u=>{if(u.dev){const s=sand.get(u.id);return s&&s.day===today()?s:null}const r=D.get('SELECT * FROM dives WHERE day=? AND uid=?',today(),u.id);return r&&{...r,ans:read(r)}},keep=(u,s)=>u.dev?sand.set(u.id,{...s,day:today()}):D.run('INSERT INTO dives VALUES(?,?,?,?) ON CONFLICT(day,uid) DO UPDATE SET at=excluded.at,ans=excluded.ans',today(),u.id,s.at,write(s.ans));
+const over=(u,ans)=>{const ids=now7(),all=D.all('SELECT day,uid,ans FROM dives WHERE day=?',today()).filter(r=>r.uid!==u.id).map(read);return{over:true,day:DB.dayNo(today()),rows:ids.map((id,k)=>{const b=DB.get(id),i=ans[k]??null;return{id,q:b.q,pearl:DB.pearl(id),same:i==null?0:all.filter(a=>a[k]===i).length,...(i==null?{}:DB.show(b,i))}}),board:board('deep',u.id)}};
 function dive(u,a){const ids=now7();let s=load(u);if(!u.dev&&done(u))return over(u,s?.ans||[]);
  if(a.do==='go'&&(!s||u.dev&&s.ans.length>=OF))s={ans:[],at:clock()+LEAD*1000};if(!s)err('That dive is closed. Open it again.');
  // at is when the prompt on screen started. 0 means it is answered and the next one has not been opened.
